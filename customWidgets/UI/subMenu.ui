@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>screenSubMenu</class>
+ <widget class="QWidget" name="screenSubMenu">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>132</width>
+    <height>162</height>
+   </rect>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>132</width>
+    <height>16777215</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>screenSubMenu</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <layout class="QVBoxLayout" name="subMenuLayout">
+     <property name="spacing">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QToolButton" name="item1">
+       <property name="minimumSize">
+        <size>
+         <width>130</width>
+         <height>80</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>130</width>
+         <height>80</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>Mainscreens</string>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>../icons/nav_bar/gui_tab/Screens/screen_purple.svg</normaloff>../icons/nav_bar/gui_tab/Screens/screen_purple.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>60</width>
+         <height>60</height>
+        </size>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextUnderIcon</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="item2">
+       <property name="minimumSize">
+        <size>
+         <width>130</width>
+         <height>80</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>130</width>
+         <height>80</height>
+        </size>
+       </property>
+       <property name="text">
+        <string>Sections</string>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>../icons/nav_bar/gui_tab/Screens/screen_blue.svg</normaloff>../icons/nav_bar/gui_tab/Screens/screen_blue.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>60</width>
+         <height>60</height>
+        </size>
+       </property>
+       <property name="toolButtonStyle">
+        <enum>Qt::ToolButtonTextUnderIcon</enum>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
