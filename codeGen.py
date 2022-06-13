@@ -9,7 +9,7 @@ from customWidgets.slidePreview import slidePreviewWidget
 from customWidgets.windowOverview import windowOverviewWidget
 from customWidgets.windowDesign import windowDesignWidget, designerButtonWidget, designerLineEditWidget, \
     designStackManager, designerQMdiSubWin, designerLabelWidget, designerOutputLabelWidget
-from customWidgets.mapArea import ProxyWidgetHolder, PlaceHolderCog, CommandSplitter, CustomPixMap
+from customWidgets.mapArea import startSlideHolder, placeHolderWidget, splitterWidget, CustomPixMap
 from customWidgets.toolBox import toolBoxWidget
 from customWidgets.mapArea import mapAreaWidget
 
@@ -65,7 +65,7 @@ def generateHierarchyMap(parentObject):
     global hierarchyMap
     if parentObject is not None:
 
-        if type(parentObject) is not CommandSplitter:
+        if type(parentObject) is not splitterWidget:
             # Ignore top CP for Starting Slide Holder and Start from Bottom CP
             initiatorCP = parentObject.controls[1]
             hierarchyMap[parentObject] = []
@@ -355,7 +355,7 @@ if __name__ == "__main__":
                                 # If so, generate connections for all sub-elements that depend on this button
                                 for element in hierarchyMap[startNodeAddr]:
                                     # Check Element Type First
-                                    if type(element) == CommandSplitter:
+                                    if type(element) == splitterWidget:
                                         for subElement in hierarchyMap[element]:
                                             # Define connections based on the purpose of element
                                             if subElement.purpose == "Open" and subElement.linkedSlide is not None:
@@ -368,7 +368,7 @@ if __name__ == "__main__":
                                                 codeElements += '''
         self.Btn''' + str(btnNum) + '''.clicked.connect(windowList[''' + str(idx) + '''].hide)'''
 
-                                    elif type(element) == PlaceHolderCog:
+                                    elif type(element) == placeHolderWidget:
                                         # Define connections based on the purpose of element
                                         if element.purpose == "Open" and element.linkedSlide is not None:
                                             idx = slideStack.index(element.linkedSlide)

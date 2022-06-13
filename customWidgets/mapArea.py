@@ -105,7 +105,7 @@ class ControlPoint(QGraphicsEllipseItem):
         return super().itemChange(change, value)
 
 
-class PlaceHolderCog(QGraphicsWidget):
+class placeHolderWidget(QGraphicsWidget):
 
     def __init__(self, posID=None, parentWidget=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -209,7 +209,7 @@ class PlaceHolderCog(QGraphicsWidget):
         if self.posID is None:
             self.controls[1].setY(self.holderFrame.height() + 15)
 
-        if self.posID is not None and type(self.parentWidget) == CommandSplitter:
+        if self.posID is not None and type(self.parentWidget) == splitterWidget:
             self.parentWidget.controls[self.posID + 1].setY(self.y() + self.holderFrame.height() + 15)
 
     def setOpenAction(self):
@@ -285,7 +285,7 @@ class PlaceHolderCog(QGraphicsWidget):
 
                 self.moveBy(-58, 0)
 
-            if self.posID is not None and type(self.parentWidget) == CommandSplitter:
+            if self.posID is not None and type(self.parentWidget) == splitterWidget:
                 xOffset = self.holderFrame.width() / 2
 
                 if self.purpose == "Close":
@@ -317,21 +317,21 @@ class PlaceHolderCog(QGraphicsWidget):
     def hoverEnterEvent(self, event):
         self.isHovered = True
         self.update()
-        super(PlaceHolderCog, self).hoverEnterEvent(event)
+        super(placeHolderWidget, self).hoverEnterEvent(event)
 
     def hoverLeaveEvent(self, event):
         self.isHovered = False
         self.update()
-        super(PlaceHolderCog, self).hoverLeaveEvent(event)
+        super(placeHolderWidget, self).hoverLeaveEvent(event)
 
     # def itemChange(self, change, value):
-    #     if self.posID is not None and type(self.parentWidget) == CommandSplitter:
+    #     if self.posID is not None and type(self.parentWidget) == splitterWidget:
     #         if change == self.ItemPositionChange and self.scene():
     #             newPos = value
     #
     #             print(newPos)
     #
-    #     return super(PlaceHolderCog, self).itemChange(change, value)
+    #     return super(placeHolderWidget, self).itemChange(change, value)
 
     def paint(self, painter, option, widget=None):
 
@@ -361,7 +361,7 @@ class PlaceHolderCog(QGraphicsWidget):
         super().paint(painter, option, widget)
 
 
-class CommandSplitter(QGraphicsPixmapItem):
+class splitterWidget(QGraphicsPixmapItem):
 
     def __init__(self, parentWidget=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -437,7 +437,7 @@ class CommandSplitter(QGraphicsPixmapItem):
             newCP.setZValue(newCP.zValue() + 1)
             self.controls.append(newCP)
 
-            placeholder = PlaceHolderCog(posID, self, self)
+            placeholder = placeHolderWidget(posID, self, self)
             # placeholder.setFlag(self.ItemIsMovable)
             placeholder.controls.append(self.controls[0])
             placeholder.controls.append(newCP)
@@ -493,7 +493,7 @@ class CommandSplitter(QGraphicsPixmapItem):
                 newCP.setZValue(newCP.zValue() + 1)
                 self.controls.append(newCP)
 
-                placeholder = PlaceHolderCog(posID, self, self)
+                placeholder = placeHolderWidget(posID, self, self)
                 placeholder.setX(startPoint - 32.5)
                 placeholder.setY(self.centerY + 20)
                 self.placeholdersList.append(placeholder)
@@ -542,6 +542,13 @@ class CommandSplitter(QGraphicsPixmapItem):
             self.numCP += 1
             self.createCP()
         super().mouseReleaseEvent(event)
+
+
+class logicBuilderWidget(QGraphicsWidget):
+
+    def __init__(self, posID=None, parentWidget=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        print("Created")
 
 
 class CustomPixMap(QGraphicsPixmapItem):
@@ -639,7 +646,7 @@ class CustomPixMap(QGraphicsPixmapItem):
                     pass
 
 
-class ProxyWidgetHolder(QGraphicsWidget):
+class startSlideHolder(QGraphicsWidget):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -743,17 +750,17 @@ class ProxyWidgetHolder(QGraphicsWidget):
 
     def resizeEvent(self, event):
         self.updatePositionCP()
-        super(ProxyWidgetHolder, self).resizeEvent(event)
+        super(startSlideHolder, self).resizeEvent(event)
 
     def hoverEnterEvent(self, event):
         self._is_hovered = True
         self.update()
-        super(ProxyWidgetHolder, self).hoverEnterEvent(event)
+        super(startSlideHolder, self).hoverEnterEvent(event)
 
     def hoverLeaveEvent(self, event):
         self._is_hovered = False
         self.update()
-        super(ProxyWidgetHolder, self).hoverLeaveEvent(event)
+        super(startSlideHolder, self).hoverLeaveEvent(event)
 
     def paint(self, painter, option, widget=None):
 
@@ -967,6 +974,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         if pressedItem.objectName() == "btn11_12":
             ifImgItem = self.createNewImg(f"icons\\mapArea\\displayIcons\\if.png")
+            self.createLogicBuilder()
             self.map1Scene.addItem(ifImgItem)
 
         if pressedItem.objectName() == "btn11_13":
@@ -1011,7 +1019,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             self.commandWaitBtnID = None
             QApplication.restoreOverrideCursor()
 
-    # ############################ Start Slide Methods ########################################
+    # ############################ Start Slide Methods ###########################################
 
     def createStartSlide(self):
         global mainStackList
@@ -1022,7 +1030,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         if not self.created:
 
             # Create a GraphicWidget to hold the proxy (Better to use this for mouse events)
-            self.graphicItemHolder = ProxyWidgetHolder()
+            self.graphicItemHolder = startSlideHolder()
             self.startObject = self.graphicItemHolder
             self.map1Scene.addItem(self.graphicItemHolder)
 
@@ -1221,6 +1229,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             self.defaultSelectButton.show()
 
     # ############################ Start Slide Methods End ########################################
+    #
+    # ############################ Custom Pix Map Methods Start ###################################
 
     def createNewImg(self, imgDir):
         global mainStackList
@@ -1240,7 +1250,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 pass
 
-        if type(prevItem) == ProxyWidgetHolder:
+        if type(prevItem) == startSlideHolder:
             xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
             yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
@@ -1249,7 +1259,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
             self.generateLine(prevItem, newImgItem)
 
-        elif type(prevItem) == PlaceHolderCog:
+        elif type(prevItem) == placeHolderWidget:
             if prevItem.purpose == "Close":
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
@@ -1265,7 +1275,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
                 self.generateLine(prevItem, newImgItem)
 
-        elif type(prevItem) == CommandSplitter:
+        elif type(prevItem) == splitterWidget:
             displayed = False
             for idx, PHC in enumerate(prevItem.placeholdersList):
                 if PHC.purpose == "Close":
@@ -1305,7 +1315,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         return newImgItem
 
-    # ############################ Placeholder Methods ########################################
+    # ############################ Custom Pix Map Methods End #####################################
+    #
+    # ############################ Placeholder Methods Start ######################################
 
     def createPlaceHolder(self):
         global mainStackList
@@ -1314,12 +1326,12 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global REDO_TRACKER
         global CURRENT_SELECTED
 
-        placeHolder = PlaceHolderCog(parentWidget=self)
+        placeHolder = placeHolderWidget(parentWidget=self)
         placeHolder.plBtn.clicked.connect(lambda: self.commandWaitTrigger(placeHolder))
         placeHolder.setFlag(self.ItemIsMovable)
 
         if len(CURRENT_SELECTED) > 0:
-            if type(CURRENT_SELECTED[1]) == CommandSplitter:
+            if type(CURRENT_SELECTED[1]) == splitterWidget:
                 if len(CURRENT_SELECTED[0].controls[1].lines) > 0:
                     return
                 else:
@@ -1348,7 +1360,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 else:
                     pass
 
-        if type(prevItem) == ProxyWidgetHolder:
+        if type(prevItem) == startSlideHolder:
             xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
             yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
@@ -1357,7 +1369,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
             self.generateLine(prevItem, placeHolder)
 
-        elif type(prevItem) == PlaceHolderCog:
+        elif type(prevItem) == placeHolderWidget:
             if prevItem.purpose == "Close":
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
@@ -1383,7 +1395,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 mainStackList.append(placeHolder)
                 self.generateLine(prevItem, placeHolder)
 
-        elif type(prevItem) == CommandSplitter:
+        elif type(prevItem) == splitterWidget:
             displayed = False
             for idx, PHC in enumerate(prevItem.placeholdersList):
                 if len(CURRENT_SELECTED) > 0:
@@ -1455,17 +1467,17 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global REDO_TRACKER
 
         if not self.commandWait:
-            if type(recvObject) == PlaceHolderCog and recvObject.purpose == "Open":
+            if type(recvObject) == placeHolderWidget and recvObject.purpose == "Open":
                 self.commandWait = True
                 self.commandWaitBtnID = recvObject
                 QApplication.setOverrideCursor(Qt.PointingHandCursor)
 
-            if type(recvObject) == PlaceHolderCog and recvObject.purpose == "Close":
+            if type(recvObject) == placeHolderWidget and recvObject.purpose == "Close":
                 self.commandWait = True
                 self.commandWaitBtnID = recvObject
                 QApplication.setOverrideCursor(Qt.PointingHandCursor)
 
-            if type(recvObject) == PlaceHolderCog and recvObject.purpose == "MouseAction":
+            if type(recvObject) == placeHolderWidget and recvObject.purpose == "MouseAction":
                 self.commandWait = True
                 self.commandWaitBtnID = recvObject
                 QApplication.setOverrideCursor(Qt.PointingHandCursor)
@@ -1554,7 +1566,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         # First Check elements in Main Stack List
         for element in mainStackList:
-            if type(element) == PlaceHolderCog:
+            if type(element) == placeHolderWidget:
                 if element.linkedSlide == deletedSlide:
                     element.linkedSlide = None
                     element.linkedBtn = None
@@ -1564,7 +1576,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                     element.windowView.slidePreview.setIcon(QIcon())
                     element.windowView.slideLabel.setText("-")
 
-            if type(element) == CommandSplitter:
+            if type(element) == splitterWidget:
                 for PH in element.placeholdersList:
                     if PH.linkedSlide == deletedSlide:
                         PH.linkedSlide = None
@@ -1577,14 +1589,14 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         # Then Check elements in Removed Stack List
         for element in removedStackList:
-            if type(element) == PlaceHolderCog:
+            if type(element) == placeHolderWidget:
                 if element.linkedSlide == deletedSlide:
                     element.linkedSlide = None
                     element.windowView.slidePreview.setText("No Selected Window")
                     element.windowView.slidePreview.setIcon(QIcon())
                     element.windowView.slideLabel.setText("-")
 
-            if type(element) == CommandSplitter:
+            if type(element) == splitterWidget:
                 for PH in element.placeholdersList:
                     if PH.linkedSlide == deletedSlide:
                         PH.linkedSlide = None
@@ -1593,6 +1605,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                         PH.windowView.slideLabel.setText("-")
 
     # ############################ Placeholder Methods End ########################################
+    #
+    # ############################ Splitter Methods Start #########################################
 
     def createSplitter(self):
         global mainStackList
@@ -1602,7 +1616,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         newSplitterImage = QImage(
             os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\Add.png"))
-        newSplitterItem = CommandSplitter(self, QPixmap.fromImage(newSplitterImage))
+        newSplitterItem = splitterWidget(self, QPixmap.fromImage(newSplitterImage))
         newImgItemGeometry = QRectF(newSplitterItem.boundingRect())
 
         for item in reversed(mainStackList):
@@ -1613,7 +1627,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 pass
 
-        if type(prevItem) == ProxyWidgetHolder:
+        if type(prevItem) == startSlideHolder:
             xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
             yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
@@ -1622,7 +1636,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
             self.generateLine(prevItem, newSplitterItem)
 
-        elif type(prevItem) == PlaceHolderCog:
+        elif type(prevItem) == placeHolderWidget:
             if prevItem.purpose == "Close":
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
@@ -1638,7 +1652,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
                 self.generateLine(prevItem, newSplitterItem)
 
-        elif type(prevItem) == CommandSplitter:
+        elif type(prevItem) == splitterWidget:
             displayed = False
             for idx, PHC in enumerate(prevItem.placeholdersList):
                 if PHC.purpose == "Close":
@@ -1678,13 +1692,21 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         self.map1Scene.addItem(newSplitterItem)
 
+    # ############################ Splitter Methods End ###########################################
+    #
+    # ############################ Logic Builder Methods Start ####################################
+
+    def createLogicBuilder(self):
+        pass
+
+    # ############################ Logic Builder Methods End ######################################
     def forwardStartOnSignal(self):
         self.startSlideCrated.emit()
 
     # Requires Changes!
     def generateLine(self, prevItem, newItem):
         if len(prevItem.controls) > 1:
-            if type(prevItem) is CommandSplitter:
+            if type(prevItem) is splitterWidget:
                 for idx, PH in enumerate(prevItem.placeholdersList):
                     if PH.purpose == "Close":
                         pass
@@ -1769,12 +1791,12 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 removedItem.setVisible(False)
 
-                if type(removedItem) == ProxyWidgetHolder:
+                if type(removedItem) == startSlideHolder:
                     self.startBtnItem.setPixmap(QPixmap.fromImage(imgList[0]))
                     self.setDefaultSelectButton()
                     TOGGLE_FLAG = 0
 
-                # Can be made Less Resource intensive (See implementation in PlaceHolderCog -> shiftCP())
+                # Can be made Less Resource intensive (See implementation in placeHolderWidget -> shiftCP())
                 for CP in removedItem.controls:
                     for line in CP.lines:
                         self.map1Scene.removeItem(line)
@@ -1810,7 +1832,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 returnedItem.setVisible(True)
 
-                if type(returnedItem) == CommandSplitter:
+                if type(returnedItem) == splitterWidget:
                     for item in reversed(mainStackList):
                         if type(item) is not list:
                             self.generateLine(item, returnedItem)
@@ -1818,7 +1840,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                         else:
                             pass
 
-                if type(returnedItem) == PlaceHolderCog:
+                if type(returnedItem) == placeHolderWidget:
                     for item in reversed(mainStackList):
                         if type(item) is not list:
                             self.generateLine(item, returnedItem)
@@ -1826,7 +1848,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                         else:
                             pass
 
-                if type(returnedItem) == ProxyWidgetHolder:
+                if type(returnedItem) == startSlideHolder:
                     self.startBtnItem.setPixmap(QPixmap.fromImage(imgList[1]))
                     self.generateLine(mainStackList[0], returnedItem)
                     TOGGLE_FLAG = 1

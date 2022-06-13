@@ -46,10 +46,15 @@ class toolBoxWidget(QWidget):
         # Link signals and slots
         self.configBtn.clicked.connect(lambda: self.configMenu("Interactions"))
         self.backBtn11.clicked.connect(self.goToHome)
+        self.btn11_12.clicked.connect(self.openLogicMenu)
+        self.backBtn_logicMenu.clicked.connect(self.goToHome)
 
     @pyqtSlot()
     def openSubMenu(self, grid_row, grid_col):
         self.stackedWidget.setCurrentIndex(1)
+
+    def openLogicMenu(self):
+        self.stackedWidget.setCurrentIndex(2)
 
     def goToHome(self):
         self.stackedWidget.setCurrentIndex(0)
@@ -87,6 +92,10 @@ class toolBoxWidget(QWidget):
 
     def addBtn(self, grid_row, grid_col):
         pass
+
+    def updateLogicMenu(self):
+        pass
+
 
 
 if __name__ == "__main__":
