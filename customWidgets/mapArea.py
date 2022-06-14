@@ -9,6 +9,7 @@ from pathlib import Path
 from PyQt5.QtWidgets import QGraphicsItem
 
 from customWidgets.slidePreview import slidePreviewWidget
+from customWidgets.logicBuilderBase import logicBuilderBase
 
 p = Path(__file__).parents[0]
 
@@ -324,15 +325,6 @@ class placeHolderWidget(QGraphicsWidget):
         self.update()
         super(placeHolderWidget, self).hoverLeaveEvent(event)
 
-    # def itemChange(self, change, value):
-    #     if self.posID is not None and type(self.parentWidget) == splitterWidget:
-    #         if change == self.ItemPositionChange and self.scene():
-    #             newPos = value
-    #
-    #             print(newPos)
-    #
-    #     return super(placeHolderWidget, self).itemChange(change, value)
-
     def paint(self, painter, option, widget=None):
 
         if self.purpose is None:
@@ -545,10 +537,116 @@ class splitterWidget(QGraphicsPixmapItem):
 
 
 class logicBuilderWidget(QGraphicsWidget):
+    """
+    main widget for logic building. Takes the logicBuilderBase Widget and modifies it for the Mapping Area
+    (Adds ControlPoints and Design Lines)
+    """
 
-    def __init__(self, posID=None, parentWidget=None, *args, **kwargs):
+    def __init__(self, parentWidget=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        print("Created")
+
+        # Create a proxy to house the baseWidget
+        self.proxy = QGraphicsProxyWidget(self)
+        self.baseWidget = logicBuilderBase()
+        self.proxy.setWidget(self.baseWidget)
+
+        # Default Flags
+        self.parentWidget = parentWidget
+        self.setFlag(self.ItemIsMovable)
+        self.setFlag(self.ItemSendsGeometryChanges)
+        self.setAcceptHoverEvents(True)
+        self.isDragged = False
+        self.isHovered = False
+
+        # Default Pen and Brush Colors for CPs and Decoration  Lines
+        self.penHover = QPen(Qt.red, 2)
+        self.brushHover = QBrush(QColor(214, 13, 36))
+        self.penLine = QPen(QColor("Black"), 2)
+
+        # Internal parameters
+        self.numCP = 2  # default Value of 2
+        self.centerX = self.baseWidget.width() / 2
+        self.centerY = (self.baseWidget.height() / 2) + 30
+        self.controls = []
+
+        self.drawDecoratorLines()
+        self.drawControlPoints()
+
+    def drawDecoratorLines(self):
+
+        topLine = QLineF(self.centerX, self.centerY, self.centerX, self.centerY - 33)
+        leftLine = QLineF(self.centerX, self.centerY, self.centerX - 65, self.centerY)
+        rightLine = QLineF(self.centerX, self.centerY, self.centerX + 65, self.centerY)
+        bottomLine1 = QLineF(self.centerX - 65, self.centerY, self.centerX - 65, self.centerY + 15)
+        bottomLine2 = QLineF(self.centerX + 65, self.centerY, self.centerX + 65, self.centerY + 15)
+
+        topLineItem = QGraphicsLineItem(topLine, self)
+        leftLineItem = QGraphicsLineItem(leftLine, self)
+        rightLineItem = QGraphicsLineItem(rightLine, self)
+        bottomLineItem1 = QGraphicsLineItem(bottomLine1, self)
+        bottomLineItem2 = QGraphicsLineItem(bottomLine2, self)
+
+        topLineItem.setPen(self.penLine)
+        leftLineItem.setPen(self.penLine)
+        rightLineItem.setPen(self.penLine)
+        bottomLineItem1.setPen(self.penLine)
+        bottomLineItem2.setPen(self.penLine)
+
+    def drawControlPoints(self):
+
+        CP_Top = ControlPoint(self, 0)
+        CP_Bot1 = ControlPoint(self, 1)
+        CP_Bot2 = ControlPoint(self, 2)
+
+        self.controls.append(CP_Top)
+        self.controls.append(CP_Bot1)
+        self.controls.append(CP_Bot2)
+
+        CP_Top.setPen(self.penHover)
+        CP_Top.setBrush(self.brushHover)
+        CP_Bot1.setPen(self.penHover)
+        CP_Bot1.setBrush(self.brushHover)
+        CP_Bot2.setPen(self.penHover)
+        CP_Bot2.setBrush(self.brushHover)
+
+        CP_Top.setX(self.centerX)
+        CP_Top.setY(-20)
+        CP_Bot1.setX(self.centerX - 65)
+        CP_Bot1.setY(self.centerY + 115)
+        CP_Bot2.setX(self.centerX + 65)
+        CP_Bot2.setY(self.centerY + 115)
+
+    def hoverEnterEvent(self, event):
+        self.isHovered = True
+        self.update()
+        super(logicBuilderWidget, self).hoverEnterEvent(event)
+
+    def hoverLeaveEvent(self, event):
+        self.isHovered = False
+        self.update()
+        super(logicBuilderWidget, self).hoverLeaveEvent(event)
+
+    def paint(self, painter, option, widget=None):
+
+        self.setMinimumWidth(self.baseWidget.width())
+        self.setMinimumHeight(self.baseWidget.height())
+
+        if self.isHovered:
+            painter.save()
+            pen = QPen(QColor("red"))
+            pen.setWidth(1)
+            painter.setPen(pen)
+            painter.drawRect(self.boundingRect())
+            painter.restore()
+        else:
+            painter.save()
+            pen = QPen(QColor("transparent"))
+            pen.setWidth(1)
+            painter.setPen(pen)
+            painter.drawRect(self.boundingRect())
+            painter.restore()
+
+        super().paint(painter, option, widget)
 
 
 class CustomPixMap(QGraphicsPixmapItem):
@@ -896,6 +994,7 @@ class modedGraphicsScene(QGraphicsScene):
 class mapAreaWidget(QWidget, QGraphicsItem):
     startSlideCrated = pyqtSignal()
     actionAssigned = pyqtSignal()
+    defineCriteria = pyqtSignal(str, str)
 
     def __init__(self):
         super(mapAreaWidget, self).__init__()
@@ -973,9 +1072,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             self.createPlaceHolder()
 
         if pressedItem.objectName() == "btn11_12":
-            ifImgItem = self.createNewImg(f"icons\\mapArea\\displayIcons\\if.png")
             self.createLogicBuilder()
-            self.map1Scene.addItem(ifImgItem)
 
         if pressedItem.objectName() == "btn11_13":
             sArrowImgItem = self.createNewImg(f"icons\\mapArea\\displayIcons\\s_arrow.png")
@@ -1250,23 +1347,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 pass
 
-        if type(prevItem) == startSlideHolder:
-            xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
-            yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
-
-            newImgItem.setPos(xPosition, yPosition)
-            mainStackList.append(newImgItem)
-
-            self.generateLine(prevItem, newImgItem)
-
-        elif type(prevItem) == placeHolderWidget:
-            if prevItem.purpose == "Close":
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
-
-                newImgItem.setPos(xPosition, yPosition)
-                mainStackList.append(newImgItem)
-            else:
+        if type(prevItem) != logicBuilderWidget:
+            if type(prevItem) == startSlideHolder:
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
@@ -1275,45 +1357,62 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
                 self.generateLine(prevItem, newImgItem)
 
-        elif type(prevItem) == splitterWidget:
-            displayed = False
-            for idx, PHC in enumerate(prevItem.placeholdersList):
-                if PHC.purpose == "Close":
-                    pass
+            elif type(prevItem) == placeHolderWidget:
+                if prevItem.purpose == "Close":
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+
+                    newImgItem.setPos(xPosition, yPosition)
+                    mainStackList.append(newImgItem)
                 else:
-                    xPosition = posPrevItem.x() + prevItem.controls[idx+1].x() + 5
-                    yPosition = posPrevItem.y() + prevItem.controls[idx+1].y() + 80
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
                     newImgItem.setPos(xPosition, yPosition)
                     mainStackList.append(newImgItem)
 
                     self.generateLine(prevItem, newImgItem)
-                    displayed = True
-                    break
 
-            if not displayed:
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 100
+            elif type(prevItem) == splitterWidget:
+                displayed = False
+                for idx, PHC in enumerate(prevItem.placeholdersList):
+                    if PHC.purpose == "Close":
+                        pass
+                    else:
+                        xPosition = posPrevItem.x() + prevItem.controls[idx+1].x() + 5
+                        yPosition = posPrevItem.y() + prevItem.controls[idx+1].y() + 80
+
+                        newImgItem.setPos(xPosition, yPosition)
+                        mainStackList.append(newImgItem)
+
+                        self.generateLine(prevItem, newImgItem)
+                        displayed = True
+                        break
+
+                if not displayed:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() + 5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 100
+
+                    newImgItem.setPos(xPosition, yPosition)
+                    mainStackList.append(newImgItem)
+
+            else:
+                xPosition = posPrevItem.x() + prevItem.controls[0].x() + 5
+                yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
 
                 newImgItem.setPos(xPosition, yPosition)
                 mainStackList.append(newImgItem)
 
-        else:
-            xPosition = posPrevItem.x() + prevItem.controls[0].x() + 5
-            yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
+                self.generateLine(prevItem, newImgItem)
 
-            newImgItem.setPos(xPosition, yPosition)
-            mainStackList.append(newImgItem)
+            UNDO_TRACKER += 1
 
-            self.generateLine(prevItem, newImgItem)
+            if REDO_TRACKER > 0:
+                removedStackList.pop(-1)
+                REDO_TRACKER -= 1
 
-        UNDO_TRACKER += 1
-
-        if REDO_TRACKER > 0:
-            removedStackList.pop(-1)
-            REDO_TRACKER -= 1
-
-        return newImgItem
+            return newImgItem
+        return None
 
     # ############################ Custom Pix Map Methods End #####################################
     #
@@ -1360,46 +1459,61 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 else:
                     pass
 
-        if type(prevItem) == startSlideHolder:
-            xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-            yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
-
-            placeHolder.setPos(xPosition, yPosition)
-            mainStackList.append(placeHolder)
-
-            self.generateLine(prevItem, placeHolder)
-
-        elif type(prevItem) == placeHolderWidget:
-            if prevItem.purpose == "Close":
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
-
-                placeHolder.setPos(xPosition, yPosition)
-                mainStackList.append(placeHolder)
-
-            elif prevItem.purpose == "Open":
-
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-                # yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
-                yPosition = posPrevItem.y() + 182.0 + 60
-
-                placeHolder.setPos(xPosition, yPosition)
-                mainStackList.append(placeHolder)
-                self.generateLine(prevItem, placeHolder)
-
-            else:
+        if type(prevItem) != logicBuilderWidget:
+            if type(prevItem) == startSlideHolder:
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
                 placeHolder.setPos(xPosition, yPosition)
                 mainStackList.append(placeHolder)
+
                 self.generateLine(prevItem, placeHolder)
 
-        elif type(prevItem) == splitterWidget:
-            displayed = False
-            for idx, PHC in enumerate(prevItem.placeholdersList):
-                if len(CURRENT_SELECTED) > 0:
-                    if PHC == CURRENT_SELECTED[0]:
+            elif type(prevItem) == placeHolderWidget:
+                if prevItem.purpose == "Close":
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+
+                    placeHolder.setPos(xPosition, yPosition)
+                    mainStackList.append(placeHolder)
+
+                elif prevItem.purpose == "Open":
+
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
+                    # yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+                    yPosition = posPrevItem.y() + 182.0 + 60
+
+                    placeHolder.setPos(xPosition, yPosition)
+                    mainStackList.append(placeHolder)
+                    self.generateLine(prevItem, placeHolder)
+
+                else:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+
+                    placeHolder.setPos(xPosition, yPosition)
+                    mainStackList.append(placeHolder)
+                    self.generateLine(prevItem, placeHolder)
+
+            elif type(prevItem) == splitterWidget:
+                displayed = False
+                for idx, PHC in enumerate(prevItem.placeholdersList):
+                    if len(CURRENT_SELECTED) > 0:
+                        if PHC == CURRENT_SELECTED[0]:
+                            if PHC.purpose == "Close":
+                                pass
+                            else:
+                                xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
+                                # yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
+                                yPosition = posPrevItem.y() + 220.0 + 60
+
+                                placeHolder.setPos(xPosition, yPosition)
+                                mainStackList.append(placeHolder)
+
+                                self.generateLine(PHC, placeHolder)
+                                displayed = True
+                                break
+                    else:
                         if PHC.purpose == "Close":
                             pass
                         else:
@@ -1413,45 +1527,31 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                             self.generateLine(PHC, placeHolder)
                             displayed = True
                             break
-                else:
-                    if PHC.purpose == "Close":
-                        pass
-                    else:
-                        xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
-                        # yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
-                        yPosition = posPrevItem.y() + 220.0 + 60
 
-                        placeHolder.setPos(xPosition, yPosition)
-                        mainStackList.append(placeHolder)
+                if not displayed:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
 
-                        self.generateLine(PHC, placeHolder)
-                        displayed = True
-                        break
+                    placeHolder.setPos(xPosition, yPosition)
+                    mainStackList.append(placeHolder)
 
-            if not displayed:
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
+            else:
+                xPosition = posPrevItem.x() + prevItem.controls[0].x() - 32.5
+                yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
 
                 placeHolder.setPos(xPosition, yPosition)
                 mainStackList.append(placeHolder)
 
-        else:
-            xPosition = posPrevItem.x() + prevItem.controls[0].x() - 32.5
-            yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
+                self.generateLine(prevItem, placeHolder)
 
-            placeHolder.setPos(xPosition, yPosition)
-            mainStackList.append(placeHolder)
+            UNDO_TRACKER += 1
 
-            self.generateLine(prevItem, placeHolder)
+            if REDO_TRACKER > 0:
+                removedStackList.pop(-1)
+                REDO_TRACKER -= 1
 
-        UNDO_TRACKER += 1
-
-        if REDO_TRACKER > 0:
-            removedStackList.pop(-1)
-            REDO_TRACKER -= 1
-
-        self.map1Scene.addItem(placeHolder)
-        CURRENT_SELECTED = []
+            self.map1Scene.addItem(placeHolder)
+            CURRENT_SELECTED = []
 
     def commandWaitTrigger(self, commandBtnID):
         if not self.commandWait and commandBtnID.purpose is None:
@@ -1627,23 +1727,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             else:
                 pass
 
-        if type(prevItem) == startSlideHolder:
-            xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
-            yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
-
-            newSplitterItem.setPos(xPosition, yPosition)
-            mainStackList.append(newSplitterItem)
-
-            self.generateLine(prevItem, newSplitterItem)
-
-        elif type(prevItem) == placeHolderWidget:
-            if prevItem.purpose == "Close":
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
-
-                newSplitterItem.setPos(xPosition, yPosition)
-                mainStackList.append(newSplitterItem)
-            else:
+        if type(prevItem) != logicBuilderWidget:
+            if type(prevItem) == startSlideHolder:
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
@@ -1652,59 +1737,159 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
                 self.generateLine(prevItem, newSplitterItem)
 
-        elif type(prevItem) == splitterWidget:
-            displayed = False
-            for idx, PHC in enumerate(prevItem.placeholdersList):
-                if PHC.purpose == "Close":
-                    pass
+            elif type(prevItem) == placeHolderWidget:
+                if prevItem.purpose == "Close":
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+
+                    newSplitterItem.setPos(xPosition, yPosition)
+                    mainStackList.append(newSplitterItem)
                 else:
-                    xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 12.5
-                    yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
                     newSplitterItem.setPos(xPosition, yPosition)
                     mainStackList.append(newSplitterItem)
 
                     self.generateLine(prevItem, newSplitterItem)
-                    displayed = True
-                    break
 
-            if not displayed:
-                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
-                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
+            elif type(prevItem) == splitterWidget:
+                displayed = False
+                for idx, PHC in enumerate(prevItem.placeholdersList):
+                    if PHC.purpose == "Close":
+                        pass
+                    else:
+                        xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 12.5
+                        yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
+
+                        newSplitterItem.setPos(xPosition, yPosition)
+                        mainStackList.append(newSplitterItem)
+
+                        self.generateLine(prevItem, newSplitterItem)
+                        displayed = True
+                        break
+
+                if not displayed:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 12.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
+
+                    newSplitterItem.setPos(xPosition, yPosition)
+                    mainStackList.append(newSplitterItem)
+
+            else:
+                xPosition = posPrevItem.x() + prevItem.controls[0].x() - 12.5
+                yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
 
                 newSplitterItem.setPos(xPosition, yPosition)
                 mainStackList.append(newSplitterItem)
 
-        else:
-            xPosition = posPrevItem.x() + prevItem.controls[0].x() - 12.5
-            yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
+                self.generateLine(prevItem, newSplitterItem)
 
-            newSplitterItem.setPos(xPosition, yPosition)
-            mainStackList.append(newSplitterItem)
+            UNDO_TRACKER += 1
 
-            self.generateLine(prevItem, newSplitterItem)
+            if REDO_TRACKER > 0:
+                removedStackList.pop(-1)
+                REDO_TRACKER -= 1
 
-        UNDO_TRACKER += 1
-
-        if REDO_TRACKER > 0:
-            removedStackList.pop(-1)
-            REDO_TRACKER -= 1
-
-        self.map1Scene.addItem(newSplitterItem)
+            self.map1Scene.addItem(newSplitterItem)
 
     # ############################ Splitter Methods End ###########################################
     #
     # ############################ Logic Builder Methods Start ####################################
 
     def createLogicBuilder(self):
-        pass
+        global mainStackList
+        global removedStackList
+        global UNDO_TRACKER
+        global REDO_TRACKER
+
+        newLogicBuilder = logicBuilderWidget()
+
+        for item in reversed(mainStackList):
+            if type(item) is not list:
+                prevItem = item
+                posPrevItem = prevItem.pos()
+                break
+            else:
+                pass
+
+        if type(prevItem) != logicBuilderWidget:
+            if type(prevItem) == startSlideHolder:
+                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+
+                newLogicBuilder.setPos(xPosition, yPosition)
+                mainStackList.append(newLogicBuilder)
+
+                self.generateLine(prevItem, newLogicBuilder)
+
+            elif type(prevItem) == placeHolderWidget:
+                if prevItem.purpose == "Close":
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+
+                    newLogicBuilder.setPos(xPosition, yPosition)
+                    mainStackList.append(newLogicBuilder)
+                else:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+
+                    newLogicBuilder.setPos(xPosition, yPosition)
+                    mainStackList.append(newLogicBuilder)
+
+                    self.generateLine(prevItem, newLogicBuilder)
+
+            elif type(prevItem) == splitterWidget:
+                displayed = False
+                for idx, PHC in enumerate(prevItem.placeholdersList):
+                    if PHC.purpose == "Close":
+                        pass
+                    else:
+                        xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 161.5
+                        yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
+
+                        newLogicBuilder.setPos(xPosition, yPosition)
+                        mainStackList.append(newLogicBuilder)
+
+                        self.generateLine(prevItem, newLogicBuilder)
+                        displayed = True
+                        break
+
+                if not displayed:
+                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
+
+                    newLogicBuilder.setPos(xPosition, yPosition)
+                    mainStackList.append(newLogicBuilder)
+
+            else:
+                xPosition = posPrevItem.x() + prevItem.controls[0].x() - 161.5
+                yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
+
+                newLogicBuilder.setPos(xPosition, yPosition)
+                mainStackList.append(newLogicBuilder)
+
+                self.generateLine(prevItem, newLogicBuilder)
+
+            UNDO_TRACKER += 1
+
+            if REDO_TRACKER > 0:
+                removedStackList.pop(-1)
+                REDO_TRACKER -= 1
+
+            self.map1Scene.addItem(newLogicBuilder)
+            newLogicBuilder.baseWidget.criteriaBtn.clicked.connect(self.forwardDefineCriteriaSignal)
 
     # ############################ Logic Builder Methods End ######################################
     def forwardStartOnSignal(self):
         self.startSlideCrated.emit()
 
+    def forwardDefineCriteriaSignal(self):
+        self.defineCriteria.emit("A", "B")
+
     # Requires Changes!
     def generateLine(self, prevItem, newItem):
+
         if len(prevItem.controls) > 1:
             if type(prevItem) is splitterWidget:
                 for idx, PH in enumerate(prevItem.placeholdersList):
@@ -1796,7 +1981,6 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                     self.setDefaultSelectButton()
                     TOGGLE_FLAG = 0
 
-                # Can be made Less Resource intensive (See implementation in placeHolderWidget -> shiftCP())
                 for CP in removedItem.controls:
                     for line in CP.lines:
                         self.map1Scene.removeItem(line)
@@ -1841,6 +2025,14 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                             pass
 
                 if type(returnedItem) == placeHolderWidget:
+                    for item in reversed(mainStackList):
+                        if type(item) is not list:
+                            self.generateLine(item, returnedItem)
+                            break
+                        else:
+                            pass
+
+                if type(returnedItem) == logicBuilderWidget:
                     for item in reversed(mainStackList):
                         if type(item) is not list:
                             self.generateLine(item, returnedItem)

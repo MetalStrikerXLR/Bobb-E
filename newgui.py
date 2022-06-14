@@ -442,6 +442,8 @@ class mainWindow(QMainWindow):
         self.mappingArea.startSlideCrated.connect(self.updateMonitoringStack)
         self.mappingArea.actionAssigned.connect(self.updateMonitoringStack)
 
+        self.mappingArea.defineCriteria.connect(self.commandToolBox.openLogicMenu)
+
         self.saveExeDialog = exeDialog()
         self.saveExeDialog.saveLocationObtained.connect(self.executeCompile)
 
