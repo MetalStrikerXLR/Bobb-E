@@ -366,12 +366,15 @@ class designerLineEditWidget(QLineEdit):
     LineEdit_placed = pyqtSignal()
     LineEdit_hidden = pyqtSignal()
     LineEdit_visible = pyqtSignal()
+    LineEdit_clicked = pyqtSignal()
 
     def __init__(self, parent):
         super(designerLineEditWidget, self).__init__(parent)
         self.press_control = 0
         self.isBeingDragged = False
         self.parent = parent
+        self._baseHeight = self.sizeHint().height()
+        self.setPlaceholderText("SingleEntry")
 
     def hideEvent(self, e):
         self.LineEdit_hidden.emit()
@@ -384,6 +387,7 @@ class designerLineEditWidget(QLineEdit):
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
             self.isBeingDragged = True
+            self.LineEdit_clicked.emit()
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
@@ -701,10 +705,12 @@ class designerLabelWidget(QLabel):
 
 
 class designerOutputLabelWidget(QLabel):
+    OutputLabel_clicked = pyqtSignal()
     OutputLabel_placed = pyqtSignal()
     OutputLabel_moved = pyqtSignal()
     OutputLabel_hidden = pyqtSignal()
     OutputLabel_visible = pyqtSignal()
+    OutputLabel_logicDefined = pyqtSignal(str)
 
     def __init__(self, parent):
         super(designerOutputLabelWidget, self).__init__(parent)
@@ -712,6 +718,11 @@ class designerOutputLabelWidget(QLabel):
         self.isBeingDragged = False
         self.linkedWith = None
         self.parent = parent
+        self.editMode = False
+
+        self.textEditor = QLineEdit(parent)
+        self.textEditor.setVisible(False)
+        self.textEditor.returnPressed.connect(self.defineLogicOutput)
 
     def hideEvent(self, e):
         self.OutputLabel_hidden.emit()
@@ -724,6 +735,7 @@ class designerOutputLabelWidget(QLabel):
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
             self.isBeingDragged = True
+            self.OutputLabel_clicked.emit()
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
@@ -740,6 +752,24 @@ class designerOutputLabelWidget(QLabel):
         self.isBeingDragged = False
         self.OutputLabel_placed.emit()
         super().mouseReleaseEvent(e)
+
+    def enableEditMode(self):
+        self.editMode = True
+        self.textEditor.setText("")
+        self.textEditor.setGeometry(self.geometry())
+        self.textEditor.setStyleSheet("border :1px solid red; border-style: dashed;")
+
+        self.textEditor.setVisible(True)
+        self.setVisible(False)
+        self.textEditor.setFocus()
+        self.textEditor.selectAll()
+
+    def defineLogicOutput(self):
+        if self.editMode is True:
+            self.textEditor.setVisible(False)
+            self.setVisible(True)
+
+            self.OutputLabel_logicDefined.emit(self.textEditor.text())
 
 
 # Main Code Start

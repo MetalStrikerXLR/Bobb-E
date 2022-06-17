@@ -9,7 +9,7 @@ from customWidgets.slidePreview import slidePreviewWidget
 from customWidgets.windowOverview import windowOverviewWidget
 from customWidgets.windowDesign import windowDesignWidget, designerButtonWidget, designerLineEditWidget, \
     designStackManager, designerQMdiSubWin, designerLabelWidget, designerOutputLabelWidget
-from customWidgets.mapArea import startSlideHolder, placeHolderWidget, splitterWidget, CustomPixMap
+from customWidgets.mapArea import startSlideHolder, placeHolderWidget, splitterWidget, logicBuilderWidget, CustomPixMap
 from customWidgets.toolBox import toolBoxWidget
 from customWidgets.mapArea import mapAreaWidget
 
@@ -60,12 +60,12 @@ if __name__ == "__main__":
 hierarchyMap = {}
 
 
-# generates Hierarchy Map for element and their links with each other in the Mapping Area
+# generates Hierarchy Map for element and their links with each other in the Mapping Area (Recursive Check)
 def generateHierarchyMap(parentObject):
     global hierarchyMap
     if parentObject is not None:
 
-        if type(parentObject) is not splitterWidget:
+        if type(parentObject) is not splitterWidget and type(parentObject) is not logicBuilderWidget:
             # Ignore top CP for Starting Slide Holder and Start from Bottom CP
             initiatorCP = parentObject.controls[1]
             hierarchyMap[parentObject] = []

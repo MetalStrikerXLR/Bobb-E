@@ -2,6 +2,7 @@ from PyQt5 import uic, QtWidgets
 from PyQt5.QtCore import Qt, QSize, pyqtSlot
 from PyQt5.QtGui import QFont, QIcon
 from PyQt5.QtWidgets import *
+from customWidgets.windowDesign import designerLineEditWidget, designerLabelWidget, designerOutputLabelWidget
 import sys
 import os
 from pathlib import Path
@@ -16,6 +17,9 @@ class toolBoxWidget(QWidget):
         # Load Widget UI File
         UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\toolBox.ui")
         uic.loadUi(UI_file, self)
+
+        self.activeLogicBuilder = None
+        self.addrCapWait = False
 
         if configuration == "interactions":
             self.setIcon(self.btn11, f"icons\\toolBox2\\icon10.svg")
@@ -46,20 +50,25 @@ class toolBoxWidget(QWidget):
         # Link signals and slots
         self.configBtn.clicked.connect(lambda: self.configMenu("Interactions"))
         self.backBtn11.clicked.connect(self.goToHome)
-        self.backBtn_logicMenu.clicked.connect(self.goToHome)
+        self.backBtn_logicMenu.clicked.connect(lambda: self.openSubMenu(1,1))
+
+        self.itemBlock.clicked.connect(self.selectLogicItem)
+        self.conditionBlock.textChanged.connect(lambda: self.activeLogicBuilder.updateLogicCriteria(self.conditionBlock))
+        self.logicValBlock.textChanged.connect(lambda: self.activeLogicBuilder.updateLogicCriteria(self.logicValBlock))
 
     @pyqtSlot()
     def openSubMenu(self, grid_row, grid_col):
         self.stackedWidget.setCurrentIndex(1)
 
-    def openLogicMenu(self, a, b):
-        print(a, b)
+    def openLogicMenu(self, refLogicBuilder):
         self.stackedWidget.setCurrentIndex(2)
+        self.activeLogicBuilder = refLogicBuilder
+        self.updateLogicMenu()
 
     def goToHome(self):
         self.stackedWidget.setCurrentIndex(0)
 
-    def configMenu(self, title):
+    def openConfigMenu(self, title):
         pass
 
     def setTitle(self, title):
@@ -94,8 +103,57 @@ class toolBoxWidget(QWidget):
         pass
 
     def updateLogicMenu(self):
-        pass
 
+        itemName = self.activeLogicBuilder.logicItem['itemName']
+        slideNum = self.activeLogicBuilder.logicItem['itemSlideNum']
+        condition = self.activeLogicBuilder.condition
+        conditionVal = self.activeLogicBuilder.conditionVal
+
+        if itemName is not None and slideNum is not None:
+            self.itemBlock.setText(str(itemName) + '\n' + str(slideNum))
+        else:
+            self.itemBlock.setText("Item")
+
+        if condition is not None:
+            self.conditionBlock.setText(str(condition))
+        else:
+            self.conditionBlock.setText("")
+
+        if conditionVal is not None:
+            self.logicValBlock.setText(str(conditionVal))
+        else:
+            self.logicValBlock.setText("")
+
+    def selectLogicItem(self, recvObj=None, recvActiveSlide=None):
+
+        if type(recvObj) is not designerLineEditWidget:
+            if not self.addrCapWait:
+                self.addrCapWait = True
+                self.itemBlock.setStyleSheet("border: 3px solid rgb(0, 178, 80);background-color: rgb(236, 250, 220);")
+                QApplication.setOverrideCursor(Qt.PointingHandCursor)
+        else:
+            if self.addrCapWait:
+
+                self.activeLogicBuilder.logicItem['itemName'] = recvObj.placeholderText()
+                self.activeLogicBuilder.logicItem['itemID'] = recvObj
+                self.activeLogicBuilder.logicItem['itemSlideNum'] = recvActiveSlide.slideLabel.text()
+                self.activeLogicBuilder.logicItem['itemSlideID'] = recvActiveSlide
+
+                self.itemBlock.setText(str(recvObj.placeholderText()) + "\n" + str(recvActiveSlide.slideLabel.text()))
+                self.activeLogicBuilder.updateLogicCriteria(self.itemBlock)
+
+                self.setDefaultSS()
+                self.addrCapWait = False
+                QApplication.restoreOverrideCursor()
+
+    def cancelSelectLogicItem(self):
+        if self.addrCapWait:
+            self.setDefaultSS()
+            self.addrCapWait = False
+            QApplication.restoreOverrideCursor()
+
+    def setDefaultSS(self):
+        self.itemBlock.setStyleSheet("border: 3px solid gray;background-color: rgb(236, 250, 220);")
 
 
 if __name__ == "__main__":

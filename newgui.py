@@ -253,6 +253,7 @@ class mainWindow(QMainWindow):
         self.changedWidget = None
         self.changedWidget2 = None
         self.outputID = 0
+        self.singleEntryID = 0
         self.slideStack = []
         self.press_control = 0
         self.buildInstructions = {}
@@ -616,7 +617,7 @@ class mainWindow(QMainWindow):
 
         codeGen.clearHierarchyMap()
         codeGen.generateHierarchyMap(self.mappingArea.startObject)
-        # codeGen.viewHierarchyMap()
+        codeGen.viewHierarchyMap()
         codeTextMulti = codeGen.generateCodeMulti(self.buildInstructions, self.mappingArea.parentSlide, self.slideStack)
         return codeTextMulti
 
@@ -910,9 +911,11 @@ class mainWindow(QMainWindow):
 
             if self.activeSubWindow.isVisible():
                 newEntry = designerLineEditWidget(self.activeSubWindow)
+                newEntry.setPlaceholderText('SingleEntry' + str(self.singleEntryID))
                 newEntry.installEventFilter(newEntry)
                 newEntry.setGeometry(QRect(50, 50, 100, 20))
                 newEntry.show()
+                self.singleEntryID += 1
 
                 self.activeMDI[2].addToStack(newEntry)
                 mainMonitoringStack.append("Design")
@@ -921,6 +924,7 @@ class mainWindow(QMainWindow):
                 newEntry.LineEdit_placed.connect(self.updateSlidePreview)
                 newEntry.LineEdit_hidden.connect(self.updateSlidePreview)
                 newEntry.LineEdit_visible.connect(self.updateSlidePreview)
+                newEntry.LineEdit_clicked.connect(lambda: self.commandToolBox.selectLogicItem(newEntry, self.activeSlide))
 
                 # Add the New Line Edit in Window Blueprint
                 self.buildInstructions[self.activeSlide][newEntry] = {"text": newEntry.text(), "geometry": newEntry.geometry(), "visible": True}
@@ -1013,6 +1017,10 @@ class mainWindow(QMainWindow):
                 newOutLabel.OutputLabel_visible.connect(self.updateSlidePreview)
                 newOutLabel.OutputLabel_moved.connect(self.highLightlabel)
                 newOutLabel.OutputLabel_placed.connect(lambda: self.checkOutputIntersection(newOutLabel))
+                newOutLabel.OutputLabel_clicked.connect(lambda: self.mappingArea.enableThenOutputEdit(newOutLabel, self.activeSlide))
+                newOutLabel.OutputLabel_clicked.connect(lambda: self.mappingArea.enableElseOutputEdit(newOutLabel, self.activeSlide))
+                newOutLabel.OutputLabel_logicDefined.connect(self.mappingArea.assignThenOutput)
+                newOutLabel.OutputLabel_logicDefined.connect(self.mappingArea.assignElseOutput)
 
                 # Add the New Output Label in Window Blueprint
                 self.buildInstructions[self.activeSlide][newOutLabel] = {"text": newOutLabel.text(), "geometry": newOutLabel.geometry(), "visible": True}
@@ -1152,6 +1160,8 @@ class mainWindow(QMainWindow):
             if e.key() == Qt.Key_Escape:
                 self.mappingArea.cancelSlideAddrCapture()
                 self.mappingArea.cancelCommandWait()
+                self.mappingArea.cancelOutputCapture()
+                self.commandToolBox.cancelSelectLogicItem()
 
         # hoverMoveEvent
         if e.type() == 129:
