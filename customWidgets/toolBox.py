@@ -50,7 +50,7 @@ class toolBoxWidget(QWidget):
         # Link signals and slots
         self.configBtn.clicked.connect(lambda: self.configMenu("Interactions"))
         self.backBtn11.clicked.connect(self.goToHome)
-        self.backBtn_logicMenu.clicked.connect(lambda: self.openSubMenu(1,1))
+        self.backBtn_logicMenu.clicked.connect(lambda: self.openSubMenu(1, 1))
 
         self.itemBlock.clicked.connect(self.selectLogicItem)
         self.conditionBlock.textChanged.connect(lambda: self.activeLogicBuilder.updateLogicCriteria(self.conditionBlock))

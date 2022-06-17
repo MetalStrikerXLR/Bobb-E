@@ -135,7 +135,7 @@ class designerButtonWidget(QToolButton):
 
     def __init__(self, parent):
         super(designerButtonWidget, self).__init__(parent)
-
+        self.id = None
         self.press_control = 0
         self.parent = parent
 
@@ -370,6 +370,7 @@ class designerLineEditWidget(QLineEdit):
 
     def __init__(self, parent):
         super(designerLineEditWidget, self).__init__(parent)
+        self.id = None
         self.press_control = 0
         self.isBeingDragged = False
         self.parent = parent
@@ -585,6 +586,7 @@ class designerLabelWidget(QLabel):
 
     def __init__(self, parent):
         super(designerLabelWidget, self).__init__(parent)
+        self.id = None
         self.press_control = 0
         self.isBeingDragged = False
         self.editMode = False
@@ -714,6 +716,7 @@ class designerOutputLabelWidget(QLabel):
 
     def __init__(self, parent):
         super(designerOutputLabelWidget, self).__init__(parent)
+        self.id = None
         self.press_control = 0
         self.isBeingDragged = False
         self.linkedWith = None

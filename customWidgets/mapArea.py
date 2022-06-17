@@ -696,6 +696,24 @@ class logicBuilderWidget(QGraphicsWidget):
         # PH_Bot1.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot1))
         # PH_Bot2.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot2))
 
+    def checkLogicAssigned(self):
+        if self.condition is not None and self.conditionVal is not None and self.logicItem['itemID'] is not None:
+            return True
+        else:
+            return False
+
+    def checkThenAssigned(self):
+        if self.thenActionVal is not None and self.thenActionRef['itemID'] is not None:
+            return True
+        else:
+            return False
+
+    def checkElseAssigned(self):
+        if self.elseActionVal is not None and self.elseActionRef['itemID'] is not None:
+            return True
+        else:
+            return False
+
     def hoverEnterEvent(self, event):
         self.isHovered = True
         self.update()
@@ -1075,6 +1093,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
     startSlideCrated = pyqtSignal()
     actionAssigned = pyqtSignal()
     defineCriteria = pyqtSignal(logicBuilderWidget)
+    openSubMenu = pyqtSignal()
 
     def __init__(self):
         super(mapAreaWidget, self).__init__()
@@ -2021,10 +2040,12 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 lambda: self.forwardDefineCriteriaSignal(newLogicBuilder))
             newLogicBuilder.baseWidget.thenBtn.clicked.connect(lambda: self.enableThenOutputEdit(newLogicBuilder))
             newLogicBuilder.baseWidget.elseBtn.clicked.connect(lambda: self.enableElseOutputEdit(newLogicBuilder))
+            newLogicBuilder.baseWidget.thenBtn.clicked.connect(self.forwardOpenSubMenuSignal)
+            newLogicBuilder.baseWidget.elseBtn.clicked.connect(self.forwardOpenSubMenuSignal)
 
     def enableThenOutputEdit(self, recvObj=None, recvActiveSlide=None):
         if type(recvObj) is not designerOutputLabelWidget:
-            if not self.outThenCapWait:
+            if not self.outThenCapWait and self.outElseCapWait is False:
                 self.outThenCapWait = True
                 self.activeLogicBuilder = recvObj
                 self.activeLogicBuilder.actionUnderProcess = "Then"
@@ -2047,7 +2068,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
     def enableElseOutputEdit(self, recvObj=None, recvActiveSlide=None):
         if type(recvObj) is not designerOutputLabelWidget:
-            if not self.outElseCapWait:
+            if not self.outElseCapWait and self.outThenCapWait is False:
                 self.outElseCapWait = True
                 self.activeLogicBuilder = recvObj
                 self.activeLogicBuilder.actionUnderProcess = "Else"
@@ -2119,6 +2140,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
     def forwardDefineCriteriaSignal(self, refLogicBuilder):
         self.defineCriteria.emit(refLogicBuilder)
+
+    def forwardOpenSubMenuSignal(self):
+        self.openSubMenu.emit()
 
     # Requires Changes!
     def generateLine(self, prevItem, newItem):

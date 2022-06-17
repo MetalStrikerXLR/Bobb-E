@@ -252,7 +252,9 @@ class mainWindow(QMainWindow):
         self.activeSubWindow = None
         self.changedWidget = None
         self.changedWidget2 = None
+        self.buttonID = 0
         self.outputID = 0
+        self.labelID = 0
         self.singleEntryID = 0
         self.slideStack = []
         self.press_control = 0
@@ -444,6 +446,7 @@ class mainWindow(QMainWindow):
         self.mappingArea.actionAssigned.connect(self.updateMonitoringStack)
 
         self.mappingArea.defineCriteria.connect(self.commandToolBox.openLogicMenu)
+        self.mappingArea.openSubMenu.connect(lambda: self.commandToolBox.openSubMenu(1, 1))
 
         self.saveExeDialog = exeDialog()
         self.saveExeDialog.saveLocationObtained.connect(self.executeCompile)
@@ -867,8 +870,9 @@ class mainWindow(QMainWindow):
 
             if self.activeSubWindow.isVisible():
                 newButton = designerButtonWidget(self.activeSubWindow)
+                newButton.id = self.buttonID
                 newButton.installEventFilter(newButton)
-                newButton.setText('Button')
+                newButton.setText('Button' + str(self.buttonID))
                 newButton.setGeometry(QRect(50, 50, 60, 60))
                 newButton.show()
 
@@ -876,7 +880,7 @@ class mainWindow(QMainWindow):
                 mainMonitoringStack.append("Design")
 
                 # Add the New Button in Window Build Instructions
-                self.buildInstructions[self.activeSlide][newButton] = {"text": newButton.text(), "geometry": newButton.geometry(), "visible": True, "actionStartNode": None}
+                self.buildInstructions[self.activeSlide][newButton] = {"ID": self.buttonID, "text": newButton.text(), "geometry": newButton.geometry(), "visible": True, "actionStartNode": None}
 
                 # Connect Signals
                 newButton.Button_placed.connect(self.updateSlidePreview)
@@ -885,6 +889,7 @@ class mainWindow(QMainWindow):
                 newButton.clicked.connect(lambda: self.mappingArea.commandSlideLink([newButton, self.activeSlide, self.buildInstructions]))
 
                 self.updateSlidePreview()
+                self.buttonID += 1
 
             else:
                 infoBox = QMessageBox()
@@ -911,11 +916,11 @@ class mainWindow(QMainWindow):
 
             if self.activeSubWindow.isVisible():
                 newEntry = designerLineEditWidget(self.activeSubWindow)
+                newEntry.id = self.singleEntryID
                 newEntry.setPlaceholderText('SingleEntry' + str(self.singleEntryID))
                 newEntry.installEventFilter(newEntry)
                 newEntry.setGeometry(QRect(50, 50, 100, 20))
                 newEntry.show()
-                self.singleEntryID += 1
 
                 self.activeMDI[2].addToStack(newEntry)
                 mainMonitoringStack.append("Design")
@@ -927,8 +932,9 @@ class mainWindow(QMainWindow):
                 newEntry.LineEdit_clicked.connect(lambda: self.commandToolBox.selectLogicItem(newEntry, self.activeSlide))
 
                 # Add the New Line Edit in Window Blueprint
-                self.buildInstructions[self.activeSlide][newEntry] = {"text": newEntry.text(), "geometry": newEntry.geometry(), "visible": True}
+                self.buildInstructions[self.activeSlide][newEntry] = {"ID": self.singleEntryID, "text": newEntry.text(), "geometry": newEntry.geometry(), "visible": True}
                 self.updateSlidePreview()
+                self.singleEntryID += 1
 
             else:
                 infoBox = QMessageBox()
@@ -955,8 +961,9 @@ class mainWindow(QMainWindow):
 
             if self.activeSubWindow.isVisible():
                 newLabel = designerLabelWidget(self.activeSubWindow)
+                newLabel.id = self.labelID
                 newLabel.installEventFilter(newLabel)
-                newLabel.setText('Text label')
+                newLabel.setText('Text label' + str(self.labelID))
                 newLabel.adjustSize()
                 newLabel.move(50, 50)
                 newLabel.show()
@@ -973,8 +980,9 @@ class mainWindow(QMainWindow):
                 self.unFocusTextEdit.connect(newLabel.changeLabelText)
 
                 # Add the New Label in Window Blueprint
-                self.buildInstructions[self.activeSlide][newLabel] = {"text": newLabel.text(), "geometry": newLabel.geometry(), "visible": True}
+                self.buildInstructions[self.activeSlide][newLabel] = {"ID": self.labelID, "text": newLabel.text(), "geometry": newLabel.geometry(), "visible": True}
                 self.updateSlidePreview()
+                self.labelID += 1
 
             else:
                 infoBox = QMessageBox()
@@ -1001,9 +1009,9 @@ class mainWindow(QMainWindow):
 
             if self.activeSubWindow.isVisible():
                 newOutLabel = designerOutputLabelWidget(self.activeSubWindow)
+                newOutLabel.id = self.outputID
                 newOutLabel.installEventFilter(newOutLabel)
                 newOutLabel.setText('[Output'+str(self.outputID)+']')
-                self.outputID += 1
                 newOutLabel.adjustSize()
                 newOutLabel.move(50,50)
                 newOutLabel.show()
@@ -1023,8 +1031,9 @@ class mainWindow(QMainWindow):
                 newOutLabel.OutputLabel_logicDefined.connect(self.mappingArea.assignElseOutput)
 
                 # Add the New Output Label in Window Blueprint
-                self.buildInstructions[self.activeSlide][newOutLabel] = {"text": newOutLabel.text(), "geometry": newOutLabel.geometry(), "visible": True}
+                self.buildInstructions[self.activeSlide][newOutLabel] = {"ID": self.outputID, "text": newOutLabel.text(), "geometry": newOutLabel.geometry(), "visible": True}
                 self.updateSlidePreview()
+                self.outputID += 1
 
             else:
                 infoBox = QMessageBox()

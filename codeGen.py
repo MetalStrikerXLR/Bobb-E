@@ -219,13 +219,6 @@ if __name__ == "__main__":
     sys.exit(appli.exec())
 
 '''
-    # Initial counters for widgets
-    btnNum = 0
-    lineEditNum = 0
-    labelNum = 0
-    OutLabelNum = 0
-    winNum = 0
-
     # Dynamic Code Fields initialization
     codeElements = ''''''
     allWindowCreateCMD = ''''''
@@ -237,7 +230,11 @@ if __name__ == "__main__":
     # Windows/Slide Reference List
     windowReferenceList = {}
 
+    # Function Reference List
+    funcReferList = {}
+
     # Preprocessor that detects the number of total windows in the application and stores the reference
+    winNum = 0
     for _ in buildInstructions:
         winClassName = "customWindow" + str(winNum)
         winObjectName = "win" + str(winNum)
@@ -252,14 +249,15 @@ if __name__ == "__main__":
         winObjName = "customWindow" + str(winNum)
         codeElements += codeClassDef.replace("customWindow", winObjName)
 
+        # Check if the current Window under process is empty or not (If Empty then do not initialize/show it)
         if len(buildInstructions[window]) > 0:
             allWindowCreateCMD += "win" + str(winNum) + " = " + winObjName + '()\n    '
             allWindowInitializeCMD += "win" + str(winNum) + '.initialize()\n    '
             allWindowShowCMD += "win" + str(winNum) + ".show()" + '\n    '
 
-            # Create and Add Reference Objects for other windows to Start Window Class + Generate Single Run Command
+            # Check if the current window under process is the starting slide
             if window == definedStartSlide:
-
+                # If so, check if SubWindow is visible or not
                 isVisible = True
                 for element in buildInstructions[window]:
                     if type(element) == designerQMdiSubWin:
@@ -276,17 +274,17 @@ if __name__ == "__main__":
                 #                 codeElements += '''
                 # self.''' + windowReferenceList[winID][1] + '''.initialize()'''
 
-                # Generate Call for Start Window Class
+                # If Sub Window is visible generate Call for Start Window Class
                 if isVisible:
                     singleWindowCreateCMD = "win" + str(winNum) + " = " + winObjName + '()\n    '
                     singleWindowCreateCMD += "win" + str(winNum) + '.initialize()\n    '
                     singleWindowShowCMD = "win" + str(winNum) + ".show()" + '\n    '
         else:
             allWindowCreateCMD += "win" + str(winNum) + " = " + winObjName + '()\n    '
-
-            # Create and Add Reference Objects for other windows to Start Window Class + Generate Single Run Command
+            # TODO: i don't think following is even required as and Empty window will not have any elements
+            # Check if the current window under process is the starting slide
             if window == definedStartSlide:
-
+                # If so, check if SubWindow is visible or not
                 isVisible = True
                 for element in buildInstructions[window]:
                     if type(element) == designerQMdiSubWin:
@@ -303,7 +301,7 @@ if __name__ == "__main__":
         #                 codeElements += '''
         # self.''' + windowReferenceList[winID][1] + '''.initialize()'''
 
-                # Generate Call for Start Window Class
+                # If Sub Window is visible generate Call for Start Window Class
                 if isVisible:
                     singleWindowCreateCMD = "win" + str(winNum) + " = " + winObjName + '()\n    '
                     singleWindowCreateCMD += "win" + str(winNum) + '.initialize()\n    '
@@ -338,13 +336,14 @@ if __name__ == "__main__":
             # Create button Widgets
             if type(widgetObject) == designerButtonWidget:
                 if buildInstructions[window][widgetObject]['visible']:
+                    btnID = buildInstructions[window][widgetObject]['ID']
                     BtnText = buildInstructions[window][widgetObject]['text']
                     BtnGeometry = buildInstructions[window][widgetObject]['geometry']
 
                     codeElements += '''
-        self.Btn''' + str(btnNum) + ''' = QToolButton(self)
-        self.Btn''' + str(btnNum) + '''.setText("''' + BtnText + '''")
-        self.Btn''' + str(btnNum) + '''.setGeometry(''' + str(BtnGeometry) + ''')'''
+        self.Btn''' + str(btnID) + ''' = QToolButton(self)
+        self.Btn''' + str(btnID) + '''.setText("''' + BtnText + '''")
+        self.Btn''' + str(btnID) + '''.setGeometry(''' + str(BtnGeometry) + ''')'''
 
                     # First Check if the button has some action assigned to it
                     if buildInstructions[window][widgetObject]['actionStartNode'] is not None:
@@ -354,75 +353,94 @@ if __name__ == "__main__":
                             if startNodeAddr in hierarchyMap:
                                 # If so, generate connections for all sub-elements that depend on this button
                                 for element in hierarchyMap[startNodeAddr]:
-                                    # Check Element Type First
+
+                                    # Code generation for SplitterWidget
                                     if type(element) == splitterWidget:
                                         for subElement in hierarchyMap[element]:
                                             # Define connections based on the purpose of element
                                             if subElement.purpose == "Open" and subElement.linkedSlide is not None:
                                                 idx = slideStack.index(subElement.linkedSlide)
                                                 codeElements += '''
-        self.Btn''' + str(btnNum) + '''.clicked.connect(windowList[''' + str(idx) + '''].show)'''
+        self.Btn''' + str(btnID) + '''.clicked.connect(windowList[''' + str(idx) + '''].show)'''
 
                                             if subElement.purpose == "Close" and subElement.linkedSlide is not None:
                                                 idx = slideStack.index(subElement.linkedSlide)
                                                 codeElements += '''
-        self.Btn''' + str(btnNum) + '''.clicked.connect(windowList[''' + str(idx) + '''].hide)'''
+        self.Btn''' + str(btnID) + '''.clicked.connect(windowList[''' + str(idx) + '''].hide)'''
 
+                                    # Code generation for placeHolderWidget
                                     elif type(element) == placeHolderWidget:
                                         # Define connections based on the purpose of element
                                         if element.purpose == "Open" and element.linkedSlide is not None:
                                             idx = slideStack.index(element.linkedSlide)
                                             codeElements += '''
-        self.Btn''' + str(btnNum) + '''.clicked.connect(windowList[''' + str(idx) + '''].show)'''
+        self.Btn''' + str(btnID) + '''.clicked.connect(windowList[''' + str(idx) + '''].show)'''
 
                                         if element.purpose == "Close" and element.linkedSlide is not None:
                                             idx = slideStack.index(element.linkedSlide)
                                             codeElements += '''
-        self.Btn''' + str(btnNum) + '''.clicked.connect(windowList[''' + str(idx) + '''].hide)'''
+        self.Btn''' + str(btnID) + '''.clicked.connect(windowList[''' + str(idx) + '''].hide)'''
+
+                                    # Code generation for logicBuilderWidget
+                                    elif type(element) == logicBuilderWidget:
+                                        if element.checkLogicAssigned() and element.checkThenAssigned():
+
+                                            # Define Connection and the connected Function
+                                            codeElements += '''
+        self.Btn''' + str(btnID) + '''.clicked.connect(self.Btn''' + str(btnID) + '''_Action)'''
+
+                                            funcReferList[btnID] = '''
+    def Btn''' + str(btnID) + '''_Action(self):
+        if self.entryEdit''' + str(element.logicItem['itemID'].id) + '''.text() ''' + str(element.condition) + ''' "''' + str(element.conditionVal) + '''":
+            self.OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.setText("''' + str(element.thenActionVal) + '''")
+            self.OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.adjustSize()'''
+
+                                            if element.checkElseAssigned():
+                                                funcReferList[btnID] += '''
+        else:
+            self.OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.setText("''' + str(element.elseActionVal) + '''")
+            self.OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.adjustSize()
+            '''
 
                                     else:
                                         print("NIL")
 
-                    btnNum += 1
-
             # Create Line Edit Widget
             if type(widgetObject) == designerLineEditWidget:
                 if buildInstructions[window][widgetObject]['visible']:
+                    EditID = buildInstructions[window][widgetObject]['ID']
                     EditText = buildInstructions[window][widgetObject]['text']
                     EditGeometry = buildInstructions[window][widgetObject]['geometry']
 
                     codeElements += '''
-        self.entryEdit''' + str(lineEditNum) + ''' = QLineEdit(self)
-        self.entryEdit''' + str(lineEditNum) + '''.setText("''' + EditText + '''")
-        self.entryEdit''' + str(lineEditNum) + '''.setGeometry(''' + str(EditGeometry) + ''')'''
-
-                    lineEditNum += 1
+        self.entryEdit''' + str(EditID) + ''' = QLineEdit(self)
+        self.entryEdit''' + str(EditID) + '''.setText("''' + EditText + '''")
+        self.entryEdit''' + str(EditID) + '''.setGeometry(''' + str(EditGeometry) + ''')'''
 
             # Create label Widget
             if type(widgetObject) == designerLabelWidget:
                 if buildInstructions[window][widgetObject]['visible']:
+                    LabelID = buildInstructions[window][widgetObject]['ID']
                     LabelText = buildInstructions[window][widgetObject]['text']
                     LabelGeometry = buildInstructions[window][widgetObject]['geometry']
 
                     codeElements += '''
-        self.label''' + str(labelNum) + ''' = QLabel(self)
-        self.label''' + str(labelNum) + '''.setText("''' + LabelText + '''")
-        self.label''' + str(labelNum) + '''.setGeometry(''' + str(LabelGeometry) + ''')'''
-
-                    labelNum += 1
+        self.label''' + str(LabelID) + ''' = QLabel(self)
+        self.label''' + str(LabelID) + '''.setText("''' + LabelText + '''")
+        self.label''' + str(LabelID) + '''.setGeometry(''' + str(LabelGeometry) + ''')'''
 
             # Create Output Label Widget
             if type(widgetObject) == designerOutputLabelWidget:
                 if buildInstructions[window][widgetObject]['visible']:
-                    OutLabelText = buildInstructions[window][widgetObject]['text']
+                    OutLabelID = buildInstructions[window][widgetObject]['ID']
+                    # OutLabelText = buildInstructions[window][widgetObject]['text']
+                    OutLabelText = ""
                     OutLabelGeometry = buildInstructions[window][widgetObject]['geometry']
 
                     codeElements += '''
-        self.OutLabel''' + str(OutLabelNum) + ''' = QLabel(self)
-        self.OutLabel''' + str(OutLabelNum) + '''.setText("''' + OutLabelText + '''")
-        self.OutLabel''' + str(OutLabelNum) + '''.setGeometry(''' + str(OutLabelGeometry) + ''')'''
-
-                    OutLabelNum += 1
+        self.OutLabel''' + str(OutLabelID) + ''' = QLabel(self)
+        self.OutLabel''' + str(OutLabelID) + '''.setText("''' + OutLabelText + '''")
+        self.OutLabel''' + str(OutLabelID) + '''.setGeometry(''' + str(OutLabelGeometry) + ''')'''
 
             codeElements += '''
         '''
@@ -432,6 +450,9 @@ if __name__ == "__main__":
                 codeElements += '''
         self.showMaximized()
         '''
+
+        for function in funcReferList:
+            codeElements += funcReferList[function]
 
         codeElements += '''
         '''
