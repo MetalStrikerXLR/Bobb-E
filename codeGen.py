@@ -114,7 +114,16 @@ def viewHierarchyMap():
     pp = pprint.PrettyPrinter(depth=3)
     pp.pprint(hierarchyMap)
     print("----------------------------------------------------")
-    # print(hierarchyMap)
+
+
+# Find Parent Key for 2 Layer Nested Dictionary
+def findParentKey(refDictionary, value):
+    for key in refDictionary:
+        for innerKey in refDictionary[key]:
+            if innerKey == value:
+                return key
+
+    return None
 
 
 # Code Generator for Single Window View - Not Shown in Code View Window
@@ -227,18 +236,16 @@ if __name__ == "__main__":
     allWindowInitializeCMD = ''''''
     singleWindowShowCMD = ''''''
 
-    # Windows/Slide Reference List
-    windowReferenceList = {}
+    # Reference Lists
+    windowRefList = {}          # Generated at Start
+    winFunctionRefList = {}     # Generated at Runtime
 
-    # Function Reference List
-    funcReferList = {}
-
-    # Preprocessor that detects the number of total windows in the application and stores the reference
+    # Detect and store the number of total windows in the application and the elements in each window
     winNum = 0
-    for _ in buildInstructions:
+    for windowAddr in buildInstructions:
         winClassName = "customWindow" + str(winNum)
         winObjectName = "win" + str(winNum)
-        windowReferenceList[winNum] = [winClassName, winObjectName]
+        windowRefList[winNum] = [winClassName, winObjectName, windowAddr]
         winNum += 1
 
     # Dynamic Code Generation starts here for each window
@@ -248,6 +255,7 @@ if __name__ == "__main__":
         maximizedPolicy = False
         winObjName = "customWindow" + str(winNum)
         codeElements += codeClassDef.replace("customWindow", winObjName)
+        winFunctionRefList[window] = {}
 
         # Check if the current Window under process is empty or not (If Empty then do not initialize/show it)
         if len(buildInstructions[window]) > 0:
@@ -264,15 +272,15 @@ if __name__ == "__main__":
                         isVisible = buildInstructions[window][element]['visible']
                         break
 
-                #         for winID in windowReferenceList:
+                #         for winID in windowRefList:
                 #             if winID is not idx:
                 #                 codeElements += '''
-                # self.''' + windowReferenceList[winID][1] + ''' = ''' + windowReferenceList[winID][0] + '''()'''
+                # self.''' + windowRefList[winID][1] + ''' = ''' + windowRefList[winID][0] + '''()'''
                 #
-                #         for winID in windowReferenceList:
+                #         for winID in windowRefList:
                 #             if winID is not idx:
                 #                 codeElements += '''
-                # self.''' + windowReferenceList[winID][1] + '''.initialize()'''
+                # self.''' + windowRefList[winID][1] + '''.initialize()'''
 
                 # If Sub Window is visible generate Call for Start Window Class
                 if isVisible:
@@ -291,15 +299,15 @@ if __name__ == "__main__":
                         isVisible = buildInstructions[window][element]['visible']
                         break
 
-        #         for winID in windowReferenceList:
+        #         for winID in windowRefList:
         #             if winID is not idx:
         #                 codeElements += '''
-        # self.''' + windowReferenceList[winID][1] + ''' = ''' + windowReferenceList[winID][0] + '''()'''
+        # self.''' + windowRefList[winID][1] + ''' = ''' + windowRefList[winID][0] + '''()'''
         #
-        #         for winID in windowReferenceList:
+        #         for winID in windowRefList:
         #             if winID is not idx:
         #                 codeElements += '''
-        # self.''' + windowReferenceList[winID][1] + '''.initialize()'''
+        # self.''' + windowRefList[winID][1] + '''.initialize()'''
 
                 # If Sub Window is visible generate Call for Start Window Class
                 if isVisible:
@@ -320,7 +328,7 @@ if __name__ == "__main__":
             if type(widgetObject) == designerQMdiSubWin:
                 if buildInstructions[window][widgetObject]['visible']:
                     WinTitle = buildInstructions[window][widgetObject]['title']
-                    WinGeometry = buildInstructions[window][widgetObject]['geometry']
+                    WinGeometry = buildInstructions[window][widgetObject]['geometry'].adjusted(0, 0, 0, 0)
                     WinSizePolicy = buildInstructions[window][widgetObject]['size-policy']
 
                     codeElements += '''
@@ -385,21 +393,30 @@ if __name__ == "__main__":
                                     elif type(element) == logicBuilderWidget:
                                         if element.checkLogicAssigned() and element.checkThenAssigned():
 
+                                            parentWinLogic = findParentKey(buildInstructions, element.logicItem['itemID'])
+                                            parentWinIDLogic = findParentKey(windowRefList, parentWinLogic)
+
+                                            parentWinThen = findParentKey(buildInstructions, element.thenActionRef['itemID'])
+                                            parentWinIDThen = findParentKey(windowRefList, parentWinThen)
+
+                                            parentWinElse = findParentKey(buildInstructions, element.elseActionRef['itemID'])
+                                            parentWinIDElse = findParentKey(windowRefList, parentWinElse)
+
                                             # Define Connection and the connected Function
                                             codeElements += '''
         self.Btn''' + str(btnID) + '''.clicked.connect(self.Btn''' + str(btnID) + '''_Action)'''
 
-                                            funcReferList[btnID] = '''
+                                            winFunctionRefList[window][btnID] = '''
     def Btn''' + str(btnID) + '''_Action(self):
-        if self.entryEdit''' + str(element.logicItem['itemID'].id) + '''.text() ''' + str(element.condition) + ''' "''' + str(element.conditionVal) + '''":
-            self.OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.setText("''' + str(element.thenActionVal) + '''")
-            self.OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.adjustSize()'''
+        if float(windowList[''' + str(parentWinIDLogic) + '''].entryEdit''' + str(element.logicItem['itemID'].id) + '''.text()) ''' + str(element.condition) + ''' float(''' + str(element.conditionVal) + '''):
+            windowList[''' + str(parentWinIDThen) + '''].OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.setText("''' + str(element.thenActionVal) + '''")
+            windowList[''' + str(parentWinIDThen) + '''].OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.adjustSize()'''
 
                                             if element.checkElseAssigned():
-                                                funcReferList[btnID] += '''
+                                                winFunctionRefList[window][btnID] += '''
         else:
-            self.OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.setText("''' + str(element.elseActionVal) + '''")
-            self.OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.adjustSize()
+            windowList[''' + str(parentWinIDElse) + '''].OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.setText("''' + str(element.elseActionVal) + '''")
+            windowList[''' + str(parentWinIDElse) + '''].OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.adjustSize()
             '''
 
                                     else:
@@ -433,14 +450,15 @@ if __name__ == "__main__":
             if type(widgetObject) == designerOutputLabelWidget:
                 if buildInstructions[window][widgetObject]['visible']:
                     OutLabelID = buildInstructions[window][widgetObject]['ID']
-                    # OutLabelText = buildInstructions[window][widgetObject]['text']
                     OutLabelText = ""
-                    OutLabelGeometry = buildInstructions[window][widgetObject]['geometry']
+                    OutLabelGeometry = buildInstructions[window][widgetObject]['geometry'].adjusted(0, 1, 0, 0)
 
                     codeElements += '''
         self.OutLabel''' + str(OutLabelID) + ''' = QLabel(self)
         self.OutLabel''' + str(OutLabelID) + '''.setText("''' + OutLabelText + '''")
         self.OutLabel''' + str(OutLabelID) + '''.setGeometry(''' + str(OutLabelGeometry) + ''')'''
+        # self.OutLabel''' + str(OutLabelID) + '''.adjust(-6, 0, 0, 0)'''
+
 
             codeElements += '''
         '''
@@ -451,8 +469,8 @@ if __name__ == "__main__":
         self.showMaximized()
         '''
 
-        for function in funcReferList:
-            codeElements += funcReferList[function]
+        for function in winFunctionRefList[window]:
+            codeElements += winFunctionRefList[window][function]
 
         codeElements += '''
         '''

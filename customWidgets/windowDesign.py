@@ -594,8 +594,10 @@ class designerLabelWidget(QLabel):
         self.adjacentLinkedWith = None
         self.linkedWith = None
         self.LinkedWidgets = []
-        self.attachDistance = 0
-        self.attachAdjustment = 3
+        self.attachDistanceX = 0
+        self.attachDistanceY = 0
+        self.attachAdjFactorX = 6
+        self.attachAdjFactorY = 0
         self.textEditor = QLineEdit(parent)
         self.textEditor.setVisible(False)
         self.textEditor.returnPressed.connect(self.changeLabelText)
@@ -626,18 +628,20 @@ class designerLabelWidget(QLabel):
         self.LinkedWidgets.append(widget)
         self.sortLinkWidgetList()
 
-        self.attachDistance = self.x() + self.width() - self.attachAdjustment
+        self.attachDistanceX = self.x() + self.width() - self.attachAdjFactorX
+        self.attachDistanceY = self.y() + self.attachAdjFactorY
         for widget in self.LinkedWidgets:
-            widget.move(self.attachDistance, self.y())
-            self.attachDistance += widget.width() - self.attachAdjustment
+            widget.move(self.attachDistanceX, self.attachDistanceY)
+            self.attachDistanceX += widget.width() - self.attachAdjFactorX
 
     def delinkWidget(self, widget):
         self.LinkedWidgets.remove(widget)
 
-        self.attachDistance = self.x() + self.width() - self.attachAdjustment
+        self.attachDistanceX = self.x() + self.width() - self.attachAdjFactorX
+        self.attachDistanceY = self.y() + self.attachAdjFactorY
         for widget in self.LinkedWidgets:
-            widget.move(self.attachDistance, self.y())
-            self.attachDistance += widget.width() - self.attachAdjustment
+            widget.move(self.attachDistanceX, self.attachDistanceY)
+            self.attachDistanceX += widget.width() - self.attachAdjFactorX
 
     def enterEvent(self, *args, **kwargs):
         self.setStyleSheet("border :1px solid red; border-style: dashed;")
@@ -686,10 +690,11 @@ class designerLabelWidget(QLabel):
         super().mouseDoubleClickEvent(e)
 
     def moveEvent(self, e):
-        self.attachDistance = self.x() + self.width() - self.attachAdjustment
+        self.attachDistanceX = self.x() + self.width() - self.attachAdjFactorX
+        self.attachDistanceY = self.y() + self.attachAdjFactorY
         for widget in self.LinkedWidgets:
-            widget.move(self.attachDistance, self.y())
-            self.attachDistance += widget.width() - self.attachAdjustment
+            widget.move(self.attachDistanceX, self.attachDistanceY)
+            self.attachDistanceX += widget.width() - self.attachAdjFactorX
         super(designerLabelWidget, self).moveEvent(e)
 
     def changeLabelText(self):
@@ -700,10 +705,11 @@ class designerLabelWidget(QLabel):
             self.textEditor.setVisible(False)
             self.setVisible(True)
 
-            self.attachDistance = self.x() + self.width() - self.attachAdjustment
+            self.attachDistanceX = self.x() + self.width() - self.attachAdjFactorX
+            self.attachDistanceY = self.y() + self.attachAdjFactorY
             for widget in self.LinkedWidgets:
-                widget.move(self.attachDistance, self.y())
-                self.attachDistance += widget.width() - self.attachAdjustment
+                widget.move(self.attachDistanceX, self.attachDistanceY)
+                self.attachDistanceX += widget.width() - self.attachAdjFactorX
 
 
 class designerOutputLabelWidget(QLabel):
@@ -722,6 +728,7 @@ class designerOutputLabelWidget(QLabel):
         self.linkedWith = None
         self.parent = parent
         self.editMode = False
+        self.setStyleSheet("border :1px solid transparent; border-style: solid;")
 
         self.textEditor = QLineEdit(parent)
         self.textEditor.setVisible(False)

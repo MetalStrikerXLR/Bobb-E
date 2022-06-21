@@ -620,7 +620,7 @@ class mainWindow(QMainWindow):
 
         codeGen.clearHierarchyMap()
         codeGen.generateHierarchyMap(self.mappingArea.startObject)
-        codeGen.viewHierarchyMap()
+        # codeGen.viewHierarchyMap()
         codeTextMulti = codeGen.generateCodeMulti(self.buildInstructions, self.mappingArea.parentSlide, self.slideStack)
         return codeTextMulti
 

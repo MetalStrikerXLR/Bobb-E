@@ -625,10 +625,10 @@ class logicBuilderWidget(QGraphicsWidget):
         bottomLine1 = QLineF(self.centerX - 65, self.centerY, self.centerX - 65, self.centerY + 15)
         bottomLine2 = QLineF(self.centerX + 65, self.centerY, self.centerX + 65, self.centerY + 15)
 
-        thenPHLine1 = QLineF(self.centerX - 65, self.centerY + 85, self.centerX - 65, self.centerY + 130)
-        thenPHLine2 = QLineF(self.centerX - 65, self.centerY + 130, self.centerX - 95, self.centerY + 130)
-        elsePHLine1 = QLineF(self.centerX + 65, self.centerY + 85, self.centerX + 65, self.centerY + 130)
-        elsePHLine2 = QLineF(self.centerX + 65, self.centerY + 130, self.centerX + 95, self.centerY + 130)
+        thenPHLine1 = QLineF(self.centerX - 152, self.centerY + 40, self.centerX - 215, self.centerY + 40)
+        thenPHLine2 = QLineF(self.centerX - 215, self.centerY + 40, self.centerX - 215, self.centerY + 130)
+        elsePHLine1 = QLineF(self.centerX + 152, self.centerY + 40, self.centerX + 215, self.centerY + 40)
+        elsePHLine2 = QLineF(self.centerX + 215, self.centerY + 40, self.centerX + 215, self.centerY + 130)
 
         topLineItem = QGraphicsLineItem(topLine, self)
         leftLineItem = QGraphicsLineItem(leftLine, self)
@@ -669,10 +669,12 @@ class logicBuilderWidget(QGraphicsWidget):
 
         CP_Top.setX(self.centerX)
         CP_Top.setY(-20)
-        CP_Bot1.setX(self.centerX - 117)
+        CP_Bot1.setX(self.centerX - 217)
         CP_Bot1.setY(self.centerY + 180)
-        CP_Bot2.setX(self.centerX + 117)
+        CP_Bot2.setX(self.centerX + 217)
         CP_Bot2.setY(self.centerY + 180)
+        CP_Bot1.setZValue(CP_Bot1.zValue() + 1)
+        CP_Bot2.setZValue(CP_Bot2.zValue() + 1)
 
     def drawPlaceHolders(self):
 
@@ -685,16 +687,16 @@ class logicBuilderWidget(QGraphicsWidget):
         PH_Bot2.controls.append(self.controls[0])
         PH_Bot2.controls.append(self.controls[2])
 
-        PH_Bot1.setX(self.centerX - 150)
+        PH_Bot1.setX(self.centerX - 250)
         PH_Bot1.setY(self.centerY + 100)
-        PH_Bot2.setX(self.centerX + 84)
+        PH_Bot2.setX(self.centerX + 184)
         PH_Bot2.setY(self.centerY + 100)
 
         self.placeholdersList.append(PH_Bot1)
         self.placeholdersList.append(PH_Bot2)
 
-        # PH_Bot1.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot1))
-        # PH_Bot2.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot2))
+        PH_Bot1.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot1))
+        PH_Bot2.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(PH_Bot2))
 
     def checkLogicAssigned(self):
         if self.condition is not None and self.conditionVal is not None and self.logicItem['itemID'] is not None:
@@ -727,22 +729,7 @@ class logicBuilderWidget(QGraphicsWidget):
     def paint(self, painter, option, widget=None):
 
         self.setMinimumWidth(self.baseWidget.width())
-        self.setMinimumHeight(self.baseWidget.height() + 75)
-
-        if self.isHovered:
-            painter.save()
-            pen = QPen(QColor("red"))
-            pen.setWidth(1)
-            painter.setPen(pen)
-            painter.drawRect(self.boundingRect())
-            painter.restore()
-        else:
-            painter.save()
-            pen = QPen(QColor("transparent"))
-            pen.setWidth(1)
-            painter.setPen(pen)
-            painter.drawRect(self.boundingRect())
-            painter.restore()
+        self.setMinimumHeight(self.baseWidget.height())
 
         super().paint(painter, option, widget)
 
@@ -1180,6 +1167,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         # If Button Press
         if pressedItem.objectName() == "btn11_12" and self.commandWait is True and self.commandWaitBtnID.purpose is None:
             self.commandWaitBtnID.isClicked = False
+            self.commandWaitBtnID.update()
             objAddr = self.commandWaitBtnID
             self.createLogicBuilder(objAddr)
             self.commandWait = False
@@ -1194,6 +1182,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         if pressedItem.objectName() == "btn11_14" and self.commandWait is True:
             self.commandWaitBtnID.setOpenAction()
             self.commandWaitBtnID.isClicked = False
+            self.commandWaitBtnID.update()
             objAddr = self.commandWaitBtnID
             CURRENT_SELECTED = [objAddr, objAddr.parentWidget]
             self.commandWaitBtnID.windowView.slidePreview.clicked.connect(lambda: self.commandSlideLink(objAddr))
@@ -1206,6 +1195,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         if pressedItem.objectName() == "btn11_21" and self.commandWait is True:
             self.commandWaitBtnID.setCloseAction()
             self.commandWaitBtnID.isClicked = False
+            self.commandWaitBtnID.update()
             objAddr = self.commandWaitBtnID
             self.commandWaitBtnID.windowView.slidePreview.clicked.connect(lambda: self.commandSlideLink(objAddr))
             self.commandWait = False
@@ -1304,6 +1294,10 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         if type(recvObject) == list and self.commandWait is True:
             if self.commandWaitBtnID.purpose == "MouseAction":
+                if self.commandWaitBtnID.linkedBtn is not None:
+                    if self.commandWaitBtnID in recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn]['actionStartNode']:
+                        recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn]['actionStartNode'].remove(self.commandWaitBtnID)
+
                 self.commandWaitBtnID.linkedBtn = recvObject[0]
                 self.commandWaitBtnID.linkedSlide = recvObject[1]
                 self.commandWaitBtnID.infoLinkedBtn.setText("Button: " + recvObject[0].text())
@@ -1668,6 +1662,14 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 else:
                     prevItem = CURRENT_SELECTED[1]
                     posPrevItem = prevItem.pos()
+
+            elif type(CURRENT_SELECTED[1]) == logicBuilderWidget:
+                if len(CURRENT_SELECTED[0].controls[1].lines) > 0:
+                    return
+                else:
+                    prevItem = CURRENT_SELECTED[1]
+                    posPrevItem = prevItem.pos()
+
             elif type(CURRENT_SELECTED[1]) == mapAreaWidget:
                 if len(CURRENT_SELECTED[0].controls[1].lines) > 0:
                     return
@@ -1701,11 +1703,42 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             self.generateLine(prevItem, placeHolder)
 
         elif type(prevItem) == logicBuilderWidget:
-            xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-            yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+            displayed = False
+            for idx, PHC in enumerate(prevItem.placeholdersList):
+                if len(CURRENT_SELECTED) > 0:
+                    if PHC == CURRENT_SELECTED[0]:
+                        if PHC.purpose == "Close":
+                            pass
+                        else:
+                            xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
+                            yPosition = posPrevItem.y() + 500
 
-            placeHolder.setPos(xPosition, yPosition)
-            mainStackList.append(placeHolder)
+                            placeHolder.setPos(xPosition, yPosition)
+                            mainStackList.append(placeHolder)
+
+                            self.generateLine(PHC, placeHolder)
+                            displayed = True
+                            break
+                else:
+                    if PHC.purpose == "Close":
+                        pass
+                    else:
+                        xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
+                        yPosition = posPrevItem.y() + 500
+
+                        placeHolder.setPos(xPosition, yPosition)
+                        mainStackList.append(placeHolder)
+
+                        self.generateLine(PHC, placeHolder)
+                        displayed = True
+                        break
+
+            if not displayed:
+                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
+                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
+
+                placeHolder.setPos(xPosition, yPosition)
+                mainStackList.append(placeHolder)
 
         elif type(prevItem) == placeHolderWidget:
             if prevItem.purpose == "Close":
@@ -1718,7 +1751,6 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             elif prevItem.purpose == "Open":
 
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 32.5
-                # yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
                 yPosition = posPrevItem.y() + 182.0 + 60
 
                 placeHolder.setPos(xPosition, yPosition)
@@ -1742,7 +1774,6 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                             pass
                         else:
                             xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
-                            # yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
                             yPosition = posPrevItem.y() + 220.0 + 60
 
                             placeHolder.setPos(xPosition, yPosition)
@@ -1756,7 +1787,6 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                         pass
                     else:
                         xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 32.5
-                        # yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
                         yPosition = posPrevItem.y() + 220.0 + 60
 
                         placeHolder.setPos(xPosition, yPosition)
@@ -1941,6 +1971,14 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             prevItemList = mainStackList[0:idx]
         except:
             return
+            # if refPlaceHolderWidget.parentWidget is not None:
+            #     if type(refPlaceHolderWidget.parentWidget) == splitterWidget:
+            #         idx = mainStackList.index(refPlaceHolderWidget.parentWidget)
+            #         prevItemList = mainStackList[0:idx]
+            #     else:
+            #         return
+            # else:
+            #     return
 
         # Get Reference to previous item (That is not an Action) with reference to placeholder
         for item in reversed(prevItemList):
@@ -1948,100 +1986,110 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 prevItem = item
                 posPrevItem = prevItem.pos()
                 break
-
+        print(prevItem)
         # Position and connect Widget to Map
-        if type(prevItem) != logicBuilderWidget:
+        # if type(prevItem) != logicBuilderWidget:
 
-            # Create new logic Builder
-            newLogicBuilder = logicBuilderWidget(self)
-            newLogicBuilder.parentPlaceHolder = refPlaceHolderWidget
+        # Create new logic Builder
+        newLogicBuilder = logicBuilderWidget(self)
+        newLogicBuilder.parentPlaceHolder = refPlaceHolderWidget
 
-            # Delete Placeholder for replacement
-            refPlaceHolderWidget.setVisible(False)
-            linkedCPs = []
-            linkedLines = []
+        # Delete Placeholder for replacement
+        refPlaceHolderWidget.setVisible(False)
+        linkedCPs = []
+        linkedLines = []
 
-            for CP in refPlaceHolderWidget.controls:
-                for line in CP.lines:
-                    startCP, endCP = line.controlPoints()
-                    linkedLines.append(line)
-                    linkedCPs.append(startCP)
-                    linkedCPs.append(endCP)
+        for CP in refPlaceHolderWidget.controls:
+            for line in CP.lines:
+                startCP, endCP = line.controlPoints()
+                linkedLines.append(line)
+                linkedCPs.append(startCP)
+                linkedCPs.append(endCP)
 
-            for line in linkedLines:
-                for CP in linkedCPs:
-                    CP.removeLine(line)
+        for line in linkedLines:
+            for CP in linkedCPs:
+                CP.removeLine(line)
 
-            if type(prevItem) == startSlideHolder:
+        if type(prevItem) == startSlideHolder:
+            xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+            yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+
+            newLogicBuilder.setPos(xPosition, yPosition)
+            mainStackList[idx] = newLogicBuilder
+
+            self.generateLine(prevItem, newLogicBuilder)
+
+        elif type(prevItem) == placeHolderWidget:
+            if prevItem.purpose == "Close":
+                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+
+                newLogicBuilder.setPos(xPosition, yPosition)
+                mainStackList[idx] = newLogicBuilder
+            else:
                 xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
                 yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
 
                 newLogicBuilder.setPos(xPosition, yPosition)
                 mainStackList[idx] = newLogicBuilder
-
+                print(mainStackList)
                 self.generateLine(prevItem, newLogicBuilder)
 
-            elif type(prevItem) == placeHolderWidget:
-                if prevItem.purpose == "Close":
-                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
-                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 60
+            print(mainStackList)
 
-                    newLogicBuilder.setPos(xPosition, yPosition)
-                    mainStackList[idx] = newLogicBuilder
+        elif type(prevItem) == logicBuilderWidget:
+            xPosition = newLogicBuilder.parentPlaceHolder.pos().x() + newLogicBuilder.parentPlaceHolder.controls[1].x() - 161.5
+            yPosition = newLogicBuilder.parentPlaceHolder.pos().y()
+
+            newLogicBuilder.setPos(xPosition, yPosition)
+            mainStackList[idx] = newLogicBuilder
+
+        elif type(prevItem) == splitterWidget:
+            print("Splitter")
+            displayed = False
+            for idx, PHC in enumerate(prevItem.placeholdersList):
+                if PHC.purpose == "Close":
+                    pass
                 else:
-                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
-                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 80
+                    xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 161.5
+                    yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
 
                     newLogicBuilder.setPos(xPosition, yPosition)
                     mainStackList[idx] = newLogicBuilder
 
                     self.generateLine(prevItem, newLogicBuilder)
+                    displayed = True
+                    break
 
-            elif type(prevItem) == splitterWidget:
-                displayed = False
-                for idx, PHC in enumerate(prevItem.placeholdersList):
-                    if PHC.purpose == "Close":
-                        pass
-                    else:
-                        xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 161.5
-                        yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
-
-                        newLogicBuilder.setPos(xPosition, yPosition)
-                        mainStackList[idx] = newLogicBuilder
-
-                        self.generateLine(prevItem, newLogicBuilder)
-                        displayed = True
-                        break
-
-                if not displayed:
-                    xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
-                    yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
-
-                    newLogicBuilder.setPos(xPosition, yPosition)
-                    mainStackList[idx] = newLogicBuilder
-
-            else:
-                xPosition = posPrevItem.x() + prevItem.controls[0].x() - 161.5
-                yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
+            if not displayed:
+                xPosition = posPrevItem.x() + prevItem.controls[1].x() - 161.5
+                yPosition = posPrevItem.y() + prevItem.controls[1].y() + 140
 
                 newLogicBuilder.setPos(xPosition, yPosition)
                 mainStackList[idx] = newLogicBuilder
 
-                self.generateLine(prevItem, newLogicBuilder)
+        else:
+            xPosition = posPrevItem.x() + prevItem.controls[0].x() - 161.5
+            yPosition = posPrevItem.y() + prevItem.controls[0].y() + 80
 
-            # UNDO_TRACKER += 1
-            #
-            # if REDO_TRACKER > 0:
-            #     removedStackList.pop(-1)
-            #     REDO_TRACKER -= 1
+            newLogicBuilder.setPos(xPosition, yPosition)
+            mainStackList[idx] = newLogicBuilder
 
-            self.map1Scene.addItem(newLogicBuilder)
-            newLogicBuilder.baseWidget.criteriaBtn.clicked.connect(
-                lambda: self.forwardDefineCriteriaSignal(newLogicBuilder))
-            newLogicBuilder.baseWidget.thenBtn.clicked.connect(lambda: self.enableThenOutputEdit(newLogicBuilder))
-            newLogicBuilder.baseWidget.elseBtn.clicked.connect(lambda: self.enableElseOutputEdit(newLogicBuilder))
-            newLogicBuilder.baseWidget.thenBtn.clicked.connect(self.forwardOpenSubMenuSignal)
-            newLogicBuilder.baseWidget.elseBtn.clicked.connect(self.forwardOpenSubMenuSignal)
+            self.generateLine(prevItem, newLogicBuilder)
+
+        # UNDO_TRACKER += 1
+        #
+        # if REDO_TRACKER > 0:
+        #     removedStackList.pop(-1)
+        #     REDO_TRACKER -= 1
+
+        self.map1Scene.addItem(newLogicBuilder)
+        newLogicBuilder.baseWidget.criteriaBtn.clicked.connect(
+            lambda: self.forwardDefineCriteriaSignal(newLogicBuilder))
+        newLogicBuilder.baseWidget.thenBtn.clicked.connect(lambda: self.enableThenOutputEdit(newLogicBuilder))
+        newLogicBuilder.baseWidget.elseBtn.clicked.connect(lambda: self.enableElseOutputEdit(newLogicBuilder))
+        newLogicBuilder.baseWidget.thenBtn.clicked.connect(self.forwardOpenSubMenuSignal)
+        newLogicBuilder.baseWidget.elseBtn.clicked.connect(self.forwardOpenSubMenuSignal)
 
     def enableThenOutputEdit(self, recvObj=None, recvActiveSlide=None):
         if type(recvObj) is not designerOutputLabelWidget:
