@@ -1986,13 +1986,20 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 prevItem = item
                 posPrevItem = prevItem.pos()
                 break
-        print(prevItem)
-        # Position and connect Widget to Map
-        # if type(prevItem) != logicBuilderWidget:
 
         # Create new logic Builder
         newLogicBuilder = logicBuilderWidget(self)
         newLogicBuilder.parentPlaceHolder = refPlaceHolderWidget
+
+        connectedItem = []
+        for line in refPlaceHolderWidget.controls[0].lines:
+            startCP, endCP = line.controlPoints()
+            if startCP != refPlaceHolderWidget.controls[0]:
+                connectedItem.append(startCP)
+                connectedItem.append(startCP.parentObject)
+            else:
+                connectedItem.append(endCP)
+                connectedItem.append(endCP.parentObject)
 
         # Delete Placeholder for replacement
         refPlaceHolderWidget.setVisible(False)
@@ -2032,27 +2039,33 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
                 newLogicBuilder.setPos(xPosition, yPosition)
                 mainStackList[idx] = newLogicBuilder
-                print(mainStackList)
+
                 self.generateLine(prevItem, newLogicBuilder)
 
-            print(mainStackList)
-
         elif type(prevItem) == logicBuilderWidget:
+
             xPosition = newLogicBuilder.parentPlaceHolder.pos().x() + newLogicBuilder.parentPlaceHolder.controls[1].x() - 161.5
             yPosition = newLogicBuilder.parentPlaceHolder.pos().y()
 
             newLogicBuilder.setPos(xPosition, yPosition)
             mainStackList[idx] = newLogicBuilder
 
+            newConn = Connection(connectedItem[0], connectedItem[0].scenePos())
+            self.map1Scene.addItem(newConn)
+            newConn.setEnd(newLogicBuilder.controls[0])
+            connectedItem[0].addLine(newConn)
+            newLogicBuilder.controls[0].addLine(newConn)
+
+            # self.generateLine(connectedItem, newLogicBuilder)
+
         elif type(prevItem) == splitterWidget:
-            print("Splitter")
             displayed = False
-            for idx, PHC in enumerate(prevItem.placeholdersList):
+            for index, PHC in enumerate(prevItem.placeholdersList):
                 if PHC.purpose == "Close":
                     pass
                 else:
-                    xPosition = posPrevItem.x() + prevItem.controls[idx + 1].x() - 161.5
-                    yPosition = posPrevItem.y() + prevItem.controls[idx + 1].y() + 80
+                    xPosition = posPrevItem.x() + prevItem.controls[index + 1].x() - 161.5
+                    yPosition = posPrevItem.y() + prevItem.controls[index + 1].y() + 80
 
                     newLogicBuilder.setPos(xPosition, yPosition)
                     mainStackList[idx] = newLogicBuilder
@@ -2076,12 +2089,6 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             mainStackList[idx] = newLogicBuilder
 
             self.generateLine(prevItem, newLogicBuilder)
-
-        # UNDO_TRACKER += 1
-        #
-        # if REDO_TRACKER > 0:
-        #     removedStackList.pop(-1)
-        #     REDO_TRACKER -= 1
 
         self.map1Scene.addItem(newLogicBuilder)
         newLogicBuilder.baseWidget.criteriaBtn.clicked.connect(
