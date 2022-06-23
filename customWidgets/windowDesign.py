@@ -95,7 +95,7 @@ class designerQMdiSubWin(QMdiSubWindow):
         self.windowBP = windowBp
         self.parent = parent
         self.cursorList = [Qt.SizeVerCursor, Qt.SizeHorCursor, Qt.SizeBDiagCursor, Qt.SizeFDiagCursor]
-        self.isBeingDragged = False
+        self.dragStarted = False
 
     def closeEvent(self, e):
         self.hide()
@@ -108,15 +108,15 @@ class designerQMdiSubWin(QMdiSubWindow):
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
             if self.cursor().shape() in self.cursorList:
-                self.isBeingDragged = True
+                self.dragStarted = True
 
         self.MdiSubWin_clicked.emit()
 
         super(designerQMdiSubWin, self).mousePressEvent(e)
 
     def mouseReleaseEvent(self, e):
-        if self.isBeingDragged:
-            self.isBeingDragged = False
+        if self.dragStarted:
+            self.dragStarted = False
             self.MdiSubWin_resized.emit()
 
         super(designerQMdiSubWin, self).mouseReleaseEvent(e)
@@ -137,7 +137,7 @@ class designerButtonWidget(QToolButton):
         super(designerButtonWidget, self).__init__(parent)
         self.id = None
         self.press_control = 0
-        self.isBeingDragged = False
+        self.dragStarted = False
         self.parent = parent
         self.value = 0
 
@@ -156,7 +156,7 @@ class designerButtonWidget(QToolButton):
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
-            self.isBeingDragged = True
+            self.dragStarted = True
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
 
@@ -182,7 +182,7 @@ class designerButtonWidget(QToolButton):
 
     def mouseMoveEvent(self, e):
         if self.cursor().shape() == Qt.ArrowCursor:
-            if self.isBeingDragged:
+            if self.dragStarted:
                 self.last_pos = e.pos() - self.clickedPos
                 self.btnPos += self.last_pos
                 self.move(self.btnPos)
@@ -190,7 +190,7 @@ class designerButtonWidget(QToolButton):
         super(designerButtonWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        self.isBeingDragged = False
+        self.dragStarted = False
         self.Button_placed.emit()
 
         super().mouseReleaseEvent(e)
@@ -378,7 +378,7 @@ class designerLineEditWidget(QLineEdit):
         super(designerLineEditWidget, self).__init__(parent)
         self.id = None
         self.press_control = 0
-        self.isBeingDragged = False
+        self.dragStarted = False
         self.parent = parent
         self._baseHeight = self.sizeHint().height()
         self.value = 0
@@ -394,14 +394,14 @@ class designerLineEditWidget(QLineEdit):
         if e.button() == Qt.LeftButton:
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
-            self.isBeingDragged = True
+            self.dragStarted = True
             self.LineEdit_clicked.emit()
 
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
         if self.cursor().shape() == Qt.ArrowCursor:
-            if self.isBeingDragged:
+            if self.dragStarted:
                 self.last_pos = e.pos() - self.clickedPos
                 self.btnPos += self.last_pos
                 self.move(self.btnPos)
@@ -409,7 +409,7 @@ class designerLineEditWidget(QLineEdit):
         super(designerLineEditWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        self.isBeingDragged = False
+        self.dragStarted = False
         self.LineEdit_placed.emit()
 
         super().mouseReleaseEvent(e)
@@ -597,7 +597,8 @@ class designerLabelWidget(QLabel):
         super(designerLabelWidget, self).__init__(parent)
         self.id = None
         self.press_control = 0
-        self.isBeingDragged = False
+        self.dragStarted = False
+        self.hasBeenDragged = False
         self.editMode = False
         self.parent = parent
         self.adjacentLinkedWith = None
@@ -607,11 +608,12 @@ class designerLabelWidget(QLabel):
         self.attachDistanceY = 0
         self.attachAdjFactorX = 6
         self.attachAdjFactorY = 0
+        self.setStyleSheet("border :1px solid transparent; border-style: solid;")
+        self.setAttribute(Qt.WA_Hover, True)
+
         self.textEditor = QLineEdit(parent)
         self.textEditor.setVisible(False)
         self.textEditor.returnPressed.connect(self.changeLabelText)
-        self.setStyleSheet("border :1px solid transparent; border-style: solid;")
-        self.setAttribute(Qt.WA_Hover, True)
 
     def hideEvent(self, e):
         self.Label_hidden.emit()
@@ -664,13 +666,14 @@ class designerLabelWidget(QLabel):
         if e.button() == Qt.LeftButton:
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
-            self.isBeingDragged = True
+            self.dragStarted = True
 
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
         if self.cursor().shape() == Qt.ArrowCursor:
-            if self.isBeingDragged:
+            if self.dragStarted:
+                self.hasBeenDragged = True
                 self.last_pos = e.pos() - self.clickedPos
                 self.btnPos += self.last_pos
                 self.move(self.btnPos)
@@ -681,8 +684,11 @@ class designerLabelWidget(QLabel):
         super(designerLabelWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        self.isBeingDragged = False
-        self.Label_placed.emit()
+        self.dragStarted = False
+        if self.hasBeenDragged:
+            self.hasBeenDragged = False
+            self.Label_placed.emit()
+
         super().mouseReleaseEvent(e)
 
     def mouseDoubleClickEvent(self, e):
@@ -708,14 +714,15 @@ class designerLabelWidget(QLabel):
 
     def changeLabelText(self):
         if self.editMode is True:
+            self.editMode = False
             self.setText(self.textEditor.text())
             self.adjustSize()
-
             self.textEditor.setVisible(False)
             self.setVisible(True)
 
             self.attachDistanceX = self.x() + self.width() - self.attachAdjFactorX
             self.attachDistanceY = self.y() + self.attachAdjFactorY
+
             for widget in self.LinkedWidgets:
                 widget.move(self.attachDistanceX, self.attachDistanceY)
                 self.attachDistanceX += widget.width() - self.attachAdjFactorX
@@ -733,7 +740,8 @@ class designerOutputLabelWidget(QLabel):
         super(designerOutputLabelWidget, self).__init__(parent)
         self.id = None
         self.press_control = 0
-        self.isBeingDragged = False
+        self.dragStarted = False
+        self.hasBeenDragged = False
         self.linkedWith = None
         self.parent = parent
         self.editMode = False
@@ -753,13 +761,14 @@ class designerOutputLabelWidget(QLabel):
         if e.button() == Qt.LeftButton:
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
-            self.isBeingDragged = True
+            self.dragStarted = True
             self.OutputLabel_clicked.emit()
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
         if self.cursor().shape() == Qt.ArrowCursor:
-            if self.isBeingDragged:
+            if self.dragStarted:
+                self.hasBeenDragged = True
                 self.last_pos = e.pos() - self.clickedPos
                 self.btnPos += self.last_pos
                 self.move(self.btnPos)
@@ -768,8 +777,12 @@ class designerOutputLabelWidget(QLabel):
         super(designerOutputLabelWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        self.isBeingDragged = False
-        self.OutputLabel_placed.emit()
+        self.dragStarted = False
+
+        if self.hasBeenDragged:
+            self.hasBeenDragged = False
+            self.OutputLabel_placed.emit()
+
         super().mouseReleaseEvent(e)
 
     def enableEditMode(self):
@@ -787,6 +800,7 @@ class designerOutputLabelWidget(QLabel):
         if self.editMode is True:
             self.textEditor.setVisible(False)
             self.setVisible(True)
+            self.editMode = False
 
             self.OutputLabel_logicDefined.emit(self.textEditor.text())
 
