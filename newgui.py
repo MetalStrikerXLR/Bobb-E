@@ -448,6 +448,8 @@ class mainWindow(QMainWindow):
         self.mappingArea.defineCriteria.connect(self.commandToolBox.openLogicMenu)
         self.mappingArea.openSubMenu.connect(lambda: self.commandToolBox.openSubMenu(1, 1))
 
+        self.mappingArea.updateMainStack.connect(self.updateMonitoringStack)
+
         self.saveExeDialog = exeDialog()
         self.saveExeDialog.saveLocationObtained.connect(self.executeCompile)
 

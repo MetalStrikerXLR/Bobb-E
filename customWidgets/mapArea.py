@@ -1077,6 +1077,7 @@ class modedGraphicsScene(QGraphicsScene):
 
 
 class mapAreaWidget(QWidget, QGraphicsItem):
+    updateMainStack = pyqtSignal()
     startSlideCrated = pyqtSignal()
     actionAssigned = pyqtSignal()
     defineCriteria = pyqtSignal(logicBuilderWidget)
@@ -1400,11 +1401,11 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             self.graphicItemHolder.setGeometry(proxy.geometry())
             self.graphicItemHolder.setPos(posPrevItem.x() - 95, posPrevItem.y() + 125)
 
-            # Add GraphicWidget to main stack and Index 1
-            mainStackList.insert(1, self.graphicItemHolder)
-
             # Inner Widget signal connections
             button.clicked.connect(lambda: self.slideAddrCapture(button, vLayout, None))
+
+            # Add GraphicWidget to main stack and Index 1
+            mainStackList.insert(1, self.graphicItemHolder)
 
             # connect it with prev element (Start Button) and next element (index = 2) is exists
             if len(mainStackList) > 2:
@@ -1412,6 +1413,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 self.generateLine(self.graphicItemHolder, mainStackList[2])
             else:
                 self.generateLine(prevItem, self.graphicItemHolder)
+                self.createPlaceHolder()
+                self.updateMainStack.emit()
 
             # Set Initialization parameters
             self.created = True
@@ -1457,6 +1460,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                     self.generateLine(self.graphicItemHolder, mainStackList[2])
                 else:
                     self.generateLine(prevItem, self.graphicItemHolder)
+                    self.createPlaceHolder()
+                    self.updateMainStack.emit()
 
                 UNDO_TRACKER += 1
 
