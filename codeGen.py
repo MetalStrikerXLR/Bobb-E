@@ -402,18 +402,26 @@ if __name__ == "__main__":
                                             parentWinElse = findParentKey(buildInstructions, element.elseActionRef['itemID'])
                                             parentWinIDElse = findParentKey(windowRefList, parentWinElse)
 
+                                            conditionType = element.checkConditionType()
+
                                             # Define Connection and the connected Function
                                             codeElements += '''
         self.Btn''' + str(btnID) + '''.clicked.connect(self.Btn''' + str(btnID) + '''_Action)'''
 
                                             winFunctionRefList[window][btnID] = '''
     def Btn''' + str(btnID) + '''_Action(self):
-        if float(windowList[''' + str(parentWinIDLogic) + '''].entryEdit''' + str(element.logicItem['itemID'].id) + '''.text()) ''' + str(element.condition) + ''' float(''' + str(element.conditionVal) + '''):
+        
+        try:
+            entryInput = float(windowList[''' + str(parentWinIDLogic) + '''].entryEdit''' + str(element.logicItem['itemID'].id) + '''.text())
+        except ValueError:
+            entryInput = windowList[''' + str(parentWinIDLogic) + '''].entryEdit''' + str(element.logicItem['itemID'].id) + '''.text()
+        
+        if entryInput ''' + str(element.condition) + ''' ''' + str(conditionType) + '''("''' + str(element.conditionVal) + '''"):
             windowList[''' + str(parentWinIDThen) + '''].OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.setText("''' + str(element.thenActionVal) + '''")
             windowList[''' + str(parentWinIDThen) + '''].OutLabel''' + str(element.thenActionRef['itemID'].id) + '''.adjustSize()'''
 
-                                            if element.checkElseAssigned():
-                                                winFunctionRefList[window][btnID] += '''
+                                        if element.checkElseAssigned():
+                                            winFunctionRefList[window][btnID] += '''
         else:
             windowList[''' + str(parentWinIDElse) + '''].OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.setText("''' + str(element.elseActionVal) + '''")
             windowList[''' + str(parentWinIDElse) + '''].OutLabel''' + str(element.elseActionRef['itemID'].id) + '''.adjustSize()

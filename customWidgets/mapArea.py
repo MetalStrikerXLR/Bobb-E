@@ -716,6 +716,13 @@ class logicBuilderWidget(QGraphicsWidget):
         else:
             return False
 
+    def checkConditionType(self):
+        try:
+            float(self.conditionVal)
+            return "float"
+        except ValueError:
+            return "str"
+
     def hoverEnterEvent(self, event):
         self.isHovered = True
         self.update()
