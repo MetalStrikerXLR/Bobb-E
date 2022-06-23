@@ -290,7 +290,8 @@ class placeHolderWidget(QGraphicsWidget):
 
                 self.moveBy(-58, 0)
 
-            if self.posID is not None and (type(self.parentWidget) == splitterWidget or type(self.parentWidget) == logicBuilderWidget):
+            if self.posID is not None and (
+                    type(self.parentWidget) == splitterWidget or type(self.parentWidget) == logicBuilderWidget):
                 xOffset = self.holderFrame.width() / 2
 
                 if self.purpose == "Close":
@@ -979,11 +980,13 @@ class modedGraphicsScene(QGraphicsScene):
     def __init__(self, x, y, width, height, parent=None):
         QGraphicsScene.__init__(self, parent)
         self.rectPen = QPen(Qt.transparent, 2)
-        self.rect_item = self.addRect(QRectF(x, y, width - 30, height + 350), self.rectPen)
+        self.rectItem = self.addRect(QRectF(x, y, width - 1, height + 100), self.rectPen)
 
+        self.parentView = parent
         self.startItem = None
         self.newConnection = None
         self.notDragged = False
+        self.dragStarted = False
 
     def controlPointAt(self, pos):
         mask = QPainterPath()
@@ -999,6 +1002,7 @@ class modedGraphicsScene(QGraphicsScene):
 
     def mousePressEvent(self, event):
         self.notDragged = True
+        self.dragStarted = True
 
         # Detect New Line add
         if event.button() == Qt.LeftButton:
@@ -1028,8 +1032,9 @@ class modedGraphicsScene(QGraphicsScene):
         super(modedGraphicsScene, self).mousePressEvent(event)
 
     def mouseMoveEvent(self, event):
+        global sceneBeingUpdated
         self.notDragged = False
-
+        sceneBeingUpdated = False
         if self.newConnection:
             item = self.controlPointAt(event.scenePos())
             if item and item != self.startItem and self.startItem.posID != item.posID:
@@ -1038,6 +1043,33 @@ class modedGraphicsScene(QGraphicsScene):
                 p2 = event.scenePos()
             self.newConnection.setP2(p2)
             return
+
+        if self.dragStarted:
+
+            if event.scenePos().x() < self.sceneRect().x() + 100:
+                self.setSceneRect(QRectF(self.sceneRect().x() - 200,
+                                         self.sceneRect().y(),
+                                         self.sceneRect().width() + 200,
+                                         self.sceneRect().height()))
+
+            if event.scenePos().y() < self.sceneRect().y() + 100:
+                self.setSceneRect(QRectF(self.sceneRect().x(),
+                                         self.sceneRect().y() - 200,
+                                         self.sceneRect().width(),
+                                         self.sceneRect().height() + 200))
+
+            if event.scenePos().x() > self.sceneRect().width() - 100:
+                self.setSceneRect(QRectF(self.sceneRect().x(),
+                                         self.sceneRect().y(),
+                                         self.sceneRect().width() + 200,
+                                         self.sceneRect().height()))
+
+            if event.scenePos().y() > self.sceneRect().height() - 100:
+                self.setSceneRect(QRectF(self.sceneRect().x(),
+                                         self.sceneRect().y(),
+                                         self.sceneRect().width(),
+                                         self.sceneRect().height() + 200))
+
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
@@ -1045,6 +1077,8 @@ class modedGraphicsScene(QGraphicsScene):
         global TOGGLE_FLAG
         global CONN_START
         global imgList
+
+        self.dragStarted = False
 
         if self.newConnection:
             item = self.controlPointAt(event.scenePos())
@@ -1125,13 +1159,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         self.blackPen.setWidth(6)
 
         # Set View and Scene
-        self.mapArea1.horizontalScrollBar().setSliderPosition(50)
-        self.mapArea1.verticalScrollBar().setSliderPosition(1)
-        self.map1Scene = modedGraphicsScene(0, 0, self.mapArea1.width(), self.mapArea1.height())
+        self.map1Scene = modedGraphicsScene(0, 0, self.mapArea1.height(), self.mapArea1.width(), self.mapArea1)
         self.mapArea1.setScene(self.map1Scene)
         self.mapArea1.setAlignment(Qt.AlignTop)
-        # bar = QScrollBar
-        # bar.
 
         # Load Images/Icons
         self.startGrayImg = QImage(
@@ -1303,8 +1333,11 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         if type(recvObject) == list and self.commandWait is True:
             if self.commandWaitBtnID.purpose == "MouseAction":
                 if self.commandWaitBtnID.linkedBtn is not None:
-                    if self.commandWaitBtnID in recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn]['actionStartNode']:
-                        recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn]['actionStartNode'].remove(self.commandWaitBtnID)
+                    if self.commandWaitBtnID in \
+                            recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn][
+                                'actionStartNode']:
+                        recvObject[2][self.commandWaitBtnID.linkedSlide][self.commandWaitBtnID.linkedBtn][
+                            'actionStartNode'].remove(self.commandWaitBtnID)
 
                 self.commandWaitBtnID.linkedBtn = recvObject[0]
                 self.commandWaitBtnID.linkedSlide = recvObject[1]
@@ -1393,7 +1426,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             linkedCPs = []
             linkedLines = []
 
-            # Clear all connections of previous element (Start Button)
+            # Clear all connections of Start Button, while getting reference of next element as well (if connected)
+            afterElement = None
             for CP in prevItem.controls:
                 for line in CP.lines:
                     startCP, endCP = line.controlPoints()
@@ -1414,10 +1448,13 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             # Add GraphicWidget to main stack and Index 1
             mainStackList.insert(1, self.graphicItemHolder)
 
-            # connect it with prev element (Start Button) and next element (index = 2) is exists
+            # connect it with Start Button and next element which was connected to Start Button (can be multiple)
             if len(mainStackList) > 2:
                 self.generateLine(prevItem, self.graphicItemHolder)
-                self.generateLine(self.graphicItemHolder, mainStackList[2])
+
+                for CP in linkedCPs:
+                    if CP != prevItem.controls[0]:
+                        self.generateLine(self.graphicItemHolder, CP.parentObject)
             else:
                 self.generateLine(prevItem, self.graphicItemHolder)
                 self.createPlaceHolder()
@@ -1464,7 +1501,10 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                 # connect it with prev element (Start Button) and next element (index = 2) is exists
                 if len(mainStackList) > 2:
                     self.generateLine(prevItem, self.graphicItemHolder)
-                    self.generateLine(self.graphicItemHolder, mainStackList[2])
+
+                    for CP in linkedCPs:
+                        if CP != prevItem.controls[0]:
+                            self.generateLine(self.graphicItemHolder, CP.parentObject)
                 else:
                     self.generateLine(prevItem, self.graphicItemHolder)
                     self.createPlaceHolder()
@@ -1502,7 +1542,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                     lineCP.removeLine(line)
 
         if len(mainStackList) > 1:
-            self.generateLine(mainStackList[itemIdx - 1], mainStackList[itemIdx])
+            for CP in linkedCPs:
+                if CP not in self.graphicItemHolder.controls:
+                    self.generateLine(mainStackList[itemIdx - 1], CP.parentObject)
 
         self.setDefaultSelectButton()
 
@@ -1662,6 +1704,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global UNDO_TRACKER
         global REDO_TRACKER
         global CURRENT_SELECTED
+
+        yPosition = 0
 
         placeHolder = placeHolderWidget(parentWidget=self)
         placeHolder.plBtn.clicked.connect(lambda: self.commandWaitTrigger(placeHolder))
@@ -1833,6 +1877,12 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         self.map1Scene.addItem(placeHolder)
         CURRENT_SELECTED = []
 
+        if self.map1Scene.sceneRect().height() - yPosition < 150:
+            self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
+                                        self.map1Scene.sceneRect().y(),
+                                        self.map1Scene.sceneRect().width(),
+                                        self.map1Scene.sceneRect().height() + 200))
+
     def updatePlaceholderPreview(self):
         pass
 
@@ -1887,6 +1937,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global removedStackList
         global UNDO_TRACKER
         global REDO_TRACKER
+
+        xPosition = 0
+        yPosition = 0
 
         newSplitterImage = QImage(
             os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\Add.png"))
@@ -1967,6 +2020,31 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
             self.map1Scene.addItem(newSplitterItem)
 
+            # Create Offset in Map Scene
+            # Check Bottom
+            if self.map1Scene.sceneRect().height() - yPosition < 200:
+                self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
+                                                   self.map1Scene.sceneRect().y(),
+                                                   self.map1Scene.sceneRect().width(),
+                                                   self.map1Scene.sceneRect().height() + 250))
+
+            # Check Left
+            if self.map1Scene.sceneRect().x() - (xPosition - 300) > -150:
+                print("Left")
+                self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x() - 200,
+                                                   self.map1Scene.sceneRect().y(),
+                                                   self.map1Scene.sceneRect().width() + 200,
+                                                   self.map1Scene.sceneRect().height()))
+
+            # Check Right
+            print(xPosition, self.map1Scene.sceneRect().width())
+            if self.map1Scene.sceneRect().width() - (xPosition + 300) < 150:
+                print("Right")
+                self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
+                                                   self.map1Scene.sceneRect().y(),
+                                                   self.map1Scene.sceneRect().width() + 200,
+                                                   self.map1Scene.sceneRect().height()))
+
     # ############################ Splitter Methods End ###########################################
     #
     # ############################ Logic Builder Methods Start ####################################
@@ -1977,6 +2055,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global UNDO_TRACKER
         global REDO_TRACKER
 
+        xPosition = 0
+        yPosition = 0
         # Get index of placeholder (Will not work for Splitter)
         try:
             idx = mainStackList.index(refPlaceHolderWidget)
@@ -2056,7 +2136,8 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         elif type(prevItem) == logicBuilderWidget:
 
-            xPosition = newLogicBuilder.parentPlaceHolder.pos().x() + newLogicBuilder.parentPlaceHolder.controls[1].x() - 161.5
+            xPosition = newLogicBuilder.parentPlaceHolder.pos().x() + newLogicBuilder.parentPlaceHolder.controls[
+                1].x() - 161.5
             yPosition = newLogicBuilder.parentPlaceHolder.pos().y()
 
             newLogicBuilder.setPos(xPosition, yPosition)
@@ -2109,6 +2190,30 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         newLogicBuilder.baseWidget.elseBtn.clicked.connect(lambda: self.enableElseOutputEdit(newLogicBuilder))
         newLogicBuilder.baseWidget.thenBtn.clicked.connect(self.forwardOpenSubMenuSignal)
         newLogicBuilder.baseWidget.elseBtn.clicked.connect(self.forwardOpenSubMenuSignal)
+
+        # Check Bottom
+        if self.map1Scene.sceneRect().height() - yPosition < 400:
+            self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
+                                               self.map1Scene.sceneRect().y(),
+                                               self.map1Scene.sceneRect().width(),
+                                               self.map1Scene.sceneRect().height() + 250))
+
+        # Check Left
+        if self.map1Scene.sceneRect().x() - xPosition > -150:
+            print("Left")
+            self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x() - 250,
+                                               self.map1Scene.sceneRect().y(),
+                                               self.map1Scene.sceneRect().width() + 250,
+                                               self.map1Scene.sceneRect().height()))
+
+        # Check Right
+        print(xPosition, self.map1Scene.sceneRect().width())
+        if self.map1Scene.sceneRect().width() - (xPosition + 600) < 150:
+            print("Right")
+            self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
+                                               self.map1Scene.sceneRect().y(),
+                                               self.map1Scene.sceneRect().width() + 250,
+                                               self.map1Scene.sceneRect().height()))
 
     def enableThenOutputEdit(self, recvObj=None, recvActiveSlide=None):
         if type(recvObj) is not designerOutputLabelWidget:

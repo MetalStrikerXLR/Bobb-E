@@ -1104,7 +1104,6 @@ class mainWindow(QMainWindow):
         if widget == activeOutLabel:
             if type(targetWidget) != designerLabelWidget:
                 if type(activeOutLabel) == designerLabelWidget:
-                    print(activeOutLabel.adjacentLinkedWith)
                     if activeOutLabel.adjacentLinkedWith is not None:
                         prevLinkedWidget = activeOutLabel.adjacentLinkedWith
                         prevLinkedWidget.delinkWidget(activeOutLabel)
