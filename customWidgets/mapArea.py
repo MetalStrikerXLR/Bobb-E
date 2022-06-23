@@ -492,6 +492,8 @@ class splitterWidget(QGraphicsPixmapItem):
                 self.controls.append(newCP)
 
                 placeholder = placeHolderWidget(posID, self, self)
+                placeholder.controls.append(self.controls[0])
+                placeholder.controls.append(newCP)
                 placeholder.setX(startPoint - 32.5)
                 placeholder.setY(self.centerY + 20)
                 self.placeholdersList.append(placeholder)
@@ -499,6 +501,18 @@ class splitterWidget(QGraphicsPixmapItem):
                 placeholder.plBtn.clicked.connect(lambda: self.parentWidget.commandWaitTrigger(placeholder))
 
                 startPoint += 250
+
+                # Increase Left Screen Space
+                self.parentWidget.map1Scene.setSceneRect(QRectF(self.parentWidget.map1Scene.sceneRect().x() - 250,
+                                                                self.parentWidget.map1Scene.sceneRect().y(),
+                                                                self.parentWidget.map1Scene.sceneRect().width() + 250,
+                                                                self.parentWidget.map1Scene.sceneRect().height()))
+
+                # Increase Right Screen Space
+                self.parentWidget.map1Scene.setSceneRect(QRectF(self.parentWidget.map1Scene.sceneRect().x(),
+                                                                self.parentWidget.map1Scene.sceneRect().y(),
+                                                                self.parentWidget.map1Scene.sceneRect().width() + 250,
+                                                                self.parentWidget.map1Scene.sceneRect().height()))
 
     def redrawLines(self):
 
@@ -1713,6 +1727,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         if len(CURRENT_SELECTED) > 0:
             if type(CURRENT_SELECTED[1]) == splitterWidget:
+                print(CURRENT_SELECTED[0].controls)
                 if len(CURRENT_SELECTED[0].controls[1].lines) > 0:
                     return
                 else:
@@ -2029,17 +2044,14 @@ class mapAreaWidget(QWidget, QGraphicsItem):
                                                    self.map1Scene.sceneRect().height() + 250))
 
             # Check Left
-            if self.map1Scene.sceneRect().x() - (xPosition - 300) > -150:
-                print("Left")
+            if self.map1Scene.sceneRect().x() - (xPosition - 250) > -150:
                 self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x() - 200,
                                                    self.map1Scene.sceneRect().y(),
                                                    self.map1Scene.sceneRect().width() + 200,
                                                    self.map1Scene.sceneRect().height()))
 
             # Check Right
-            print(xPosition, self.map1Scene.sceneRect().width())
-            if self.map1Scene.sceneRect().width() - (xPosition + 300) < 150:
-                print("Right")
+            if self.map1Scene.sceneRect().width() - (xPosition + 250) < 150:
                 self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
                                                    self.map1Scene.sceneRect().y(),
                                                    self.map1Scene.sceneRect().width() + 200,
@@ -2200,16 +2212,13 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         # Check Left
         if self.map1Scene.sceneRect().x() - xPosition > -150:
-            print("Left")
             self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x() - 250,
                                                self.map1Scene.sceneRect().y(),
                                                self.map1Scene.sceneRect().width() + 250,
                                                self.map1Scene.sceneRect().height()))
 
         # Check Right
-        print(xPosition, self.map1Scene.sceneRect().width())
         if self.map1Scene.sceneRect().width() - (xPosition + 600) < 150:
-            print("Right")
             self.map1Scene.setSceneRect(QRectF(self.map1Scene.sceneRect().x(),
                                                self.map1Scene.sceneRect().y(),
                                                self.map1Scene.sceneRect().width() + 250,
