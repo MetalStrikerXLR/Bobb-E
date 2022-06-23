@@ -49,6 +49,7 @@ class navBarWidget(QWidget):
 
         self.dialogAction = QWidgetAction(self.dialogMenu)
         self.dialogAction.setDefaultWidget(self.dialogMenuContent)
+        self.addOutputLabel.clicked.connect(self.dialogAction.trigger)     # Auto hide Dialog Menu on Click
 
         self.dialogMenu.addAction(self.dialogAction)
         self.addDialogBtn.setMenu(self.dialogMenu)
@@ -63,6 +64,7 @@ class navBarWidget(QWidget):
 
         self.buttonsAction = QWidgetAction(self.buttonMenu)
         self.buttonsAction.setDefaultWidget(self.buttonsMenuContent)
+        self.addClickButton.clicked.connect(self.buttonsAction.trigger)     # Auto hide Button Menu on Click
 
         self.buttonMenu.addAction(self.buttonsAction)
         self.addBtnsBtn.setMenu(self.buttonMenu)
@@ -75,6 +77,7 @@ class navBarWidget(QWidget):
 
         self.entryAction = QWidgetAction(self.entryMenu)
         self.entryAction.setDefaultWidget(self.entryMenuContent)
+        self.addSingleEntry.clicked.connect(self.entryAction.trigger)     # Auto hide Entry Menu on Click
 
         self.entryMenu.addAction(self.entryAction)
         self.addEntryBtn.setMenu(self.entryMenu)

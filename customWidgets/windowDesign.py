@@ -137,7 +137,9 @@ class designerButtonWidget(QToolButton):
         super(designerButtonWidget, self).__init__(parent)
         self.id = None
         self.press_control = 0
+        self.isBeingDragged = False
         self.parent = parent
+        self.value = 0
 
     def hideEvent(self, e):
         self.Button_hidden.emit()
@@ -154,6 +156,7 @@ class designerButtonWidget(QToolButton):
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
+            self.isBeingDragged = True
             self.clickedPos = e.pos()
             self.btnPos = self.pos()
 
@@ -179,14 +182,17 @@ class designerButtonWidget(QToolButton):
 
     def mouseMoveEvent(self, e):
         if self.cursor().shape() == Qt.ArrowCursor:
-            self.last_pos = e.pos() - self.clickedPos
-            self.btnPos += self.last_pos
+            if self.isBeingDragged:
+                self.last_pos = e.pos() - self.clickedPos
+                self.btnPos += self.last_pos
+                self.move(self.btnPos)
 
-            self.move(self.btnPos)
         super(designerButtonWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
+        self.isBeingDragged = False
         self.Button_placed.emit()
+
         super().mouseReleaseEvent(e)
 
     def eventFilter(self, obj, e):
@@ -275,7 +281,7 @@ class designerButtonWidget(QToolButton):
 
     def resizing(self, ori, e, geo, value):
         # top_resize
-        if self.value == 1:
+        if value == 1:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.height()
             first -= last.y()
@@ -286,21 +292,21 @@ class designerButtonWidget(QToolButton):
                 self.setGeometry(geo.x(), Y, geo.width(), first)
 
                 # bottom_resize
-        if self.value == 2:
+        if value == 2:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.height()
             first += last.y()
             self.resize(geo.width(), first)
 
         # right_resize
-        if self.value == 3:
+        if value == 3:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.width()
             first += last.x()
             self.resize(first, geo.height())
 
         # left_resize
-        if self.value == 4:
+        if value == 4:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.width()
             first -= last.x()
@@ -311,7 +317,7 @@ class designerButtonWidget(QToolButton):
                 self.setGeometry(X, geo.y(), first, geo.height())
 
         # top_right_resize
-        if self.value == 5:
+        if value == 5:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -324,7 +330,7 @@ class designerButtonWidget(QToolButton):
                 self.setGeometry(geo.x(), first_Y, first_width, first_height)
 
         # bottom_right_resize
-        if self.value == 6:
+        if value == 6:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -337,7 +343,7 @@ class designerButtonWidget(QToolButton):
                 self.setGeometry(first_X, geo.y(), first_width, first_height)
 
         # top_left_resize
-        if self.value == 7:
+        if value == 7:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -352,7 +358,7 @@ class designerButtonWidget(QToolButton):
                 self.setGeometry(first_X, first_Y, first_width, first_height)
 
         # bottom_right_resize
-        if self.value == 8:
+        if value == 8:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -375,6 +381,7 @@ class designerLineEditWidget(QLineEdit):
         self.isBeingDragged = False
         self.parent = parent
         self._baseHeight = self.sizeHint().height()
+        self.value = 0
         self.setPlaceholderText("SingleEntry")
 
     def hideEvent(self, e):
@@ -389,6 +396,7 @@ class designerLineEditWidget(QLineEdit):
             self.btnPos = self.pos()
             self.isBeingDragged = True
             self.LineEdit_clicked.emit()
+
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
@@ -396,13 +404,14 @@ class designerLineEditWidget(QLineEdit):
             if self.isBeingDragged:
                 self.last_pos = e.pos() - self.clickedPos
                 self.btnPos += self.last_pos
-
                 self.move(self.btnPos)
+
         super(designerLineEditWidget, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
         self.isBeingDragged = False
         self.LineEdit_placed.emit()
+
         super().mouseReleaseEvent(e)
 
     def eventFilter(self, obj, e):
@@ -491,7 +500,7 @@ class designerLineEditWidget(QLineEdit):
 
     def resizing(self, ori, e, geo, value):
         # top_resize
-        if self.value == 1:
+        if value == 1:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.height()
             first -= last.y()
@@ -502,21 +511,21 @@ class designerLineEditWidget(QLineEdit):
                 self.setGeometry(geo.x(), Y, geo.width(), first)
 
                 # bottom_resize
-        if self.value == 2:
+        if value == 2:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.height()
             first += last.y()
             self.resize(geo.width(), first)
 
         # right_resize
-        if self.value == 3:
+        if value == 3:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.width()
             first += last.x()
             self.resize(first, geo.height())
 
         # left_resize
-        if self.value == 4:
+        if value == 4:
             last = self.mapToGlobal(e.pos()) - ori
             first = geo.width()
             first -= last.x()
@@ -527,7 +536,7 @@ class designerLineEditWidget(QLineEdit):
                 self.setGeometry(X, geo.y(), first, geo.height())
 
         # top_right_resize
-        if self.value == 5:
+        if value == 5:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -540,7 +549,7 @@ class designerLineEditWidget(QLineEdit):
                 self.setGeometry(geo.x(), first_Y, first_width, first_height)
 
         # bottom_right_resize
-        if self.value == 6:
+        if value == 6:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -553,7 +562,7 @@ class designerLineEditWidget(QLineEdit):
                 self.setGeometry(first_X, geo.y(), first_width, first_height)
 
         # top_left_resize
-        if self.value == 7:
+        if value == 7:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()
@@ -568,7 +577,7 @@ class designerLineEditWidget(QLineEdit):
                 self.setGeometry(first_X, first_Y, first_width, first_height)
 
         # bottom_right_resize
-        if self.value == 8:
+        if value == 8:
             last = self.mapToGlobal(e.pos()) - ori
             first_width = geo.width()
             first_height = geo.height()

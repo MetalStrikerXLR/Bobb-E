@@ -51,6 +51,11 @@ class subMenuWidget(QWidget):
         self.item1.hide()
         self.item2.hide()
 
+    def hideMenu(self, e):
+        print("Hello")
+
+        super().mousePressEvent(e)
+
 
 # Main Code Start
 if __name__ == "__main__":
