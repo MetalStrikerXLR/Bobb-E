@@ -126,7 +126,7 @@ class placeHolderWidget(QGraphicsWidget):
         self.setGeometry(QRectF(0, 0, 68, 68))
 
         # Create placeholder button
-        self.imgDir = os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\cogGray.svg")
+        self.imgDir = os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/cogGray.svg")
         self.displayImage = QPixmap.fromImage(QImage(self.imgDir))
 
         self.holderFrame = QFrame()
@@ -197,7 +197,7 @@ class placeHolderWidget(QGraphicsWidget):
 
     def setMouseAction(self):
         # Change Icon and set button purpose
-        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\mouse.svg")
+        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/mouse.svg")
         actionImg = QPixmap.fromImage(QImage(actionImgDir))
         self.plBtn.setIcon(QIcon(actionImg))
         self.plBtn.setIconSize(QSize(40, 40))
@@ -229,7 +229,7 @@ class placeHolderWidget(QGraphicsWidget):
         self.holdingLayout.addWidget(self.windowView)
 
         # Add Icon
-        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\folder_green.png")
+        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/folder_green.png")
         actionImg = QPixmap.fromImage(QImage(actionImgDir))
         actionImgItem = QGraphicsPixmapItem(actionImg, self)
         actionImgItem.moveBy(15, 30)
@@ -248,7 +248,7 @@ class placeHolderWidget(QGraphicsWidget):
         self.holdingLayout.addWidget(self.windowView)
 
         # Add Icon
-        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\cross_red.png")
+        actionImgDir = os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/cross_red.png")
         actionImg = QPixmap.fromImage(QImage(actionImgDir))
         actionImgItem = QGraphicsPixmapItem(actionImg, self)
         actionImgItem.moveBy(60, 53)
@@ -1144,7 +1144,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         global mainStackList
 
         # Load Widget UI File
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\mapArea.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/mapArea.ui")
         uic.loadUi(UI_file, self)
 
         # Start Slide Parameters
@@ -1179,9 +1179,9 @@ class mapAreaWidget(QWidget, QGraphicsItem):
 
         # Load Images/Icons
         self.startGrayImg = QImage(
-            os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\startGray.svg"))
+            os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/startGray.svg"))
         self.startGreenImg = QImage(
-            os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\startGreen.svg"))
+            os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/startGreen.svg"))
 
         imgList.append(self.startGrayImg)
         imgList.append(self.startGreenImg)
@@ -1227,7 +1227,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
             QApplication.restoreOverrideCursor()
 
         if pressedItem.objectName() == "btn11_13":
-            sArrowImgItem = self.createNewImg(f"icons\\mapArea\\displayIcons\\s_arrow.png")
+            sArrowImgItem = self.createNewImg(f"icons/mapArea/displayIcons/s_arrow.png")
             self.map1Scene.addItem(sArrowImgItem)
 
         # Open Button Press
@@ -1957,7 +1957,7 @@ class mapAreaWidget(QWidget, QGraphicsItem):
         yPosition = 0
 
         newSplitterImage = QImage(
-            os.path.join(Path(__file__).resolve().parent, f"icons\\mapArea\\displayIcons\\Add.png"))
+            os.path.join(Path(__file__).resolve().parent, f"icons/mapArea/displayIcons/Add.png"))
         newSplitterItem = splitterWidget(self, QPixmap.fromImage(newSplitterImage))
         newImgItemGeometry = QRectF(newSplitterItem.boundingRect())
 

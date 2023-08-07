@@ -262,11 +262,11 @@ class mainWindow(QMainWindow):
         self.codeViewer = codeViewerPopUp()
 
         self.collapseIcon = os.path.join(Path(__file__).resolve().parent,
-                                         f"customWidgets\\icons\\window_designer\\back_white.svg")
+                                         f"customWidgets/icons/window_designer/back_white.svg")
         self.uncollapseIcon = os.path.join(Path(__file__).resolve().parent,
-                                           f"customWidgets\\icons\\window_designer\\forward_white.svg")
+                                           f"customWidgets/icons/window_designer/forward_white.svg")
         self.addSlideIcon = os.path.join(Path(__file__).resolve().parent,
-                                         f"customWidgets\\icons\\window_overview\\add_blue.svg")
+                                         f"customWidgets/icons/window_overview/add_blue.svg")
 
         # Set Window to Frameless
         self.setWindowFlags(Qt.FramelessWindowHint)

@@ -17,7 +17,7 @@ class subMenuWidget(QWidget):
         super(subMenuWidget, self).__init__()
 
         # Load Designed File (template.ui)
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\subMenu.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/subMenu.ui")
         uic.loadUi(UI_file, self)
 
     def addSubMenuItem(self, nameText, iconLocation=None):

@@ -15,36 +15,36 @@ class toolBoxWidget(QWidget):
         super(toolBoxWidget, self).__init__()
 
         # Load Widget UI File
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\toolBox.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/toolBox.ui")
         uic.loadUi(UI_file, self)
 
         self.activeLogicBuilder = None
         self.addrCapWait = False
 
         if configuration == "interactions":
-            self.setIcon(self.btn11, f"icons\\toolBox2\\icon10.svg")
+            self.setIcon(self.btn11, f"icons/toolBox2/icon10.svg")
             self.btn11.setObjectName("mouseBtn")
-            self.setIcon(self.btn12, f"icons\\toolBox2\\icon11.svg")
+            self.setIcon(self.btn12, f"icons/toolBox2/icon11.svg")
             self.btn12.setObjectName("handBtn")
-            self.setIcon(self.btn21, f"icons\\toolBox2\\icon12.svg")
+            self.setIcon(self.btn21, f"icons/toolBox2/icon12.svg")
             self.btn21.setObjectName("keyboardBtn")
-            self.setIcon(self.btn22, f"icons\\toolBox2\\icon13.svg")
+            self.setIcon(self.btn22, f"icons/toolBox2/icon13.svg")
             self.btn22.setObjectName("microphoneBtn")
-            self.setIcon(self.btn31, f"icons\\toolBox2\\icon14.svg")
+            self.setIcon(self.btn31, f"icons/toolBox2/icon14.svg")
             self.btn31.setObjectName("cameraBtn")
-            self.setIcon(self.ph32, f"icons\\toolBox2\\icon15.svg")
+            self.setIcon(self.ph32, f"icons/toolBox2/icon15.svg")
             self.ph32.setObjectName("commentBtn")
 
         if configuration == "command":
-            self.setIcon(self.btn11, f"icons\\toolBox1\\icon5.svg")
+            self.setIcon(self.btn11, f"icons/toolBox1/icon5.svg")
             self.btn11.setObjectName("commandBtn")
-            self.setIcon(self.btn12, f"icons\\toolBox1\\icon6.svg")
+            self.setIcon(self.btn12, f"icons/toolBox1/icon6.svg")
             self.btn12.setObjectName("splitBtn")
-            self.setIcon(self.btn21, f"icons\\toolBox1\\icon7.svg")
+            self.setIcon(self.btn21, f"icons/toolBox1/icon7.svg")
             self.btn21.setObjectName("logicBtn")
-            self.setIcon(self.btn22, f"icons\\toolBox1\\icon8.svg")
+            self.setIcon(self.btn22, f"icons/toolBox1/icon8.svg")
             self.btn22.setObjectName("shareBtn")
-            self.setIcon(self.btn31, f"icons\\toolBox1\\icon9.svg")
+            self.setIcon(self.btn31, f"icons/toolBox1/icon9.svg")
             self.btn31.setObjectName("calculusBtn")
 
         # Link signals and slots

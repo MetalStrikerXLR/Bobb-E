@@ -19,12 +19,12 @@ class navBarWidget(QWidget):
         super(navBarWidget, self).__init__()
 
         # Load Designed File (template.ui)
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\navBar.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/navBar.ui")
         uic.loadUi(UI_file, self)
 
         # Load Additional Icons
-        self.mainScreensIcon = QIcon(os.path.join(Path(__file__).resolve().parent, f"icons\\nav_bar\\gui_tab\\Screens\\screen_purple.svg"))
-        self.sectionsIcon = QIcon(os.path.join(Path(__file__).resolve().parent, f"icons\\nav_bar\\gui_tab\\Screens\\screen_blue.svg"))
+        self.mainScreensIcon = QIcon(os.path.join(Path(__file__).resolve().parent, f"icons/nav_bar/gui_tab/Screens/screen_purple.svg"))
+        self.sectionsIcon = QIcon(os.path.join(Path(__file__).resolve().parent, f"icons/nav_bar/gui_tab/Screens/screen_blue.svg"))
 
         self.screenMenu = QMenu()
         self.dialogMenu = QMenu()

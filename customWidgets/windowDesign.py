@@ -74,7 +74,7 @@ class windowDesignWidget(QWidget):
         super(windowDesignWidget, self).__init__()
 
         # Load Designed File (template.ui)
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\windowDesign.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/windowDesign.ui")
         uic.loadUi(UI_file, self)
 
         self.defaultStackManager = designStackManager(windowBp)

@@ -17,7 +17,7 @@ class menuBarWidget(QWidget):
         super(menuBarWidget, self).__init__(parent)
 
         # Load Designed File (template.ui)
-        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI\\menuBar.ui")
+        UI_file = os.path.join(Path(__file__).resolve().parent, f"UI/menuBar.ui")
         uic.loadUi(UI_file, self)
 
         self.parent = parent
